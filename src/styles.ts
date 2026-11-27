@@ -113,6 +113,9 @@ ${s} .knobs-control {
   max-width: 100%;
   margin-inline-start: 4px;
 }
+${s} .knobs-control > * {
+  max-width: 100%;
+}
 ${s} .knobs-feedback {
   margin: 4px 0 0;
   padding: 0;

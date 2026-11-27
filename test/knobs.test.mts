@@ -113,6 +113,7 @@ test('row wires title, control, and feedback', () => {
     onTitleClick: toggle,
     indicator: 'dot',
     description: 'hint',
+    descriptionId: 'd1',
     control: 'switch',
     feedback: { id: 'f1', text: 'Saving…' },
     wrap: 'wide',
@@ -126,6 +127,7 @@ test('row wires title, control, and feedback', () => {
   assert.equal(title.props.onClick, toggle)
   assert.equal(title.props['data-knobs-toggle'], '')
   assert.deepEqual(kids(findClass(row, 'knobs-title-line')!).length, 1, 'text indicator is not an element')
+  assert.equal(findClass(row, 'knobs-desc')?.props.id, 'd1')
   assert.equal(findClass(row, 'knobs-control')?.props['aria-describedby'], 'f1')
   const feedback = findClass(row, 'knobs-feedback')!
   assert.equal(feedback.props.id, 'f1')
@@ -143,6 +145,11 @@ test('row defaults stay minimal', () => {
   const title = findClass(row, 'knobs-title')!
   assert.equal(title.type, 'label')
   assert.equal(title.props.htmlFor, 'tab')
+  assert.equal(findClass(row, 'knobs-title-line'), undefined, 'a row without indicator lets the title span the column')
+  assert.equal(findClass(findClass(row, 'knobs-copy')!, 'knobs-title'), title)
+
+  const quiet = KnobRow({ title: 't', indicator: false }) as Element
+  assert.ok(findClass(quiet, 'knobs-title-line'), 'an idle indicator keeps the shared title line')
 
   const alert = KnobRow({ title: 't', feedback: { id: 'e', text: 'x', tone: 'alert' } }) as Element
   assert.equal(findClass(alert, 'knobs-feedback')?.props.role, 'alert')

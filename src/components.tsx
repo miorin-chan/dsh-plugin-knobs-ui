@@ -44,9 +44,15 @@ export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   readonly titleFor?: string
   /** Make the title text act on the control, such as toggling a native `Switch`. */
   readonly onTitleClick?: () => void
-  /** Content right after the title, typically a native `StateDot` while a write is in flight. */
+  /**
+   * Content right after the title, typically a native `StateDot` while a write is in flight.
+   * Pass it, even as `false`, to keep the title in a shared line; without it the title spans the copy column,
+   * so a clickable title covers the full width.
+   */
   readonly indicator?: ReactNode
   readonly description?: ReactNode
+  /** Element id for the description, so a control can reference it through `aria-describedby`. */
+  readonly descriptionId?: string
   /** The native control or controls; they never shrink. */
   readonly control?: ReactNode
   readonly feedback?: KnobFeedback
@@ -65,6 +71,7 @@ export function KnobRow({
   onTitleClick,
   indicator,
   description,
+  descriptionId,
   control,
   feedback,
   wrap = 'compact',
@@ -81,11 +88,15 @@ export function KnobRow({
       <div {...rest} className={classes('knobs-row', className)} data-knobs-wrap={wrap === 'wide' ? 'wide' : undefined}>
         {icon !== undefined && <span className="knobs-icon" aria-hidden="true">{icon}</span>}
         <div className="knobs-copy">
-          <div className="knobs-title-line">
-            {titleElement}
-            {indicator}
-          </div>
-          {description !== undefined && <p className="knobs-desc">{description}</p>}
+          {indicator === undefined
+            ? titleElement
+            : (
+                <div className="knobs-title-line">
+                  {titleElement}
+                  {indicator}
+                </div>
+              )}
+          {description !== undefined && <p id={descriptionId} className="knobs-desc">{description}</p>}
         </div>
         {control !== undefined && (
           <div className="knobs-control" aria-describedby={feedback?.id}>
