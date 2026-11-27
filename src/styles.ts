@@ -28,13 +28,17 @@ ${s} {
   container-type: inline-size;
   color: var(--dsw-alias-label-primary);
 }
-[data-dsh-aggregate-member] ${s} .knobs-head {
+[data-dsh-aggregate-member] ${s} .knobs-head:not([data-knobs-keep-heading]) {
   display: none;
 }
 ${s} .knobs-head {
   display: flex;
   align-items: baseline;
   gap: 10px;
+}
+${s} .knobs-head[data-knobs-has-action] {
+  align-items: center;
+  justify-content: space-between;
 }
 ${s} .knobs-heading {
   margin: 0;
@@ -57,6 +61,9 @@ ${s} .knobs-row {
   gap: 10px 12px;
   min-width: 0;
   padding: 12px 0;
+}
+${s} .knobs-row[data-knobs-align='start'] {
+  align-items: flex-start;
 }
 ${s} .knobs-item:first-child > .knobs-row {
   padding-top: 4px;
@@ -89,6 +96,9 @@ ${s} .knobs-title-line {
   gap: 8px;
   min-width: 0;
 }
+${s} .knobs-title-line > :not(.knobs-title) {
+  flex: none;
+}
 ${s} .knobs-title {
   font-size: 13.5px;
   line-height: 20px;
@@ -104,6 +114,33 @@ ${s} .knobs-desc {
   line-height: 18px;
   color: var(--dsw-alias-label-tertiary);
   overflow-wrap: anywhere;
+}
+${s} .knobs-preview {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+${s} .knobs-preview[role='alert'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+${s} .knobs-input-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+${s} .knobs-input-group > :has(input[aria-invalid='true']) {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+${s} .knobs-reset-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
 }
 ${s} .knobs-control {
   display: inline-flex;
@@ -135,11 +172,49 @@ ${s} .knobs-feedback[role='alert'] {
 ${s} .knobs-danger {
   color: var(--dsw-alias-state-error-primary);
   --dsh-button-outline-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);
+  --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
   border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);
 }
 @media (hover: hover) {
   ${s} .knobs-danger:hover:not(:disabled) {
     background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
+  }
+}
+${s} .knobs-link-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0.5px solid transparent;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+${s} .knobs-link-button:active {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+@media (hover: hover) {
+  ${s} .knobs-link-button:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+${s} .knobs-link-button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  ${s} input {
+    font-size: 16px;
   }
 }
 @container (max-width: 440px) {

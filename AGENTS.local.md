@@ -8,7 +8,8 @@ Where the two conflict, this file wins.
 
 - This package is a build-time library for plugin detail page settings, not a DSH plugin.
   Keep it within the scope and invariants recorded in [DESIGN.md](DESIGN.md).
-- The visual rules live in the workspace [settings panel style guide](../../tools/new-dsh-plugin/README.md#设置面板样式规范).
+- The visual rules live in the workspace settings panel style guide (`tools/new-dsh-plugin/README.md`
+  in `default-workspace`).
   Change the guide and this package in the same round of work.
 
 ## Project documentation
@@ -16,7 +17,7 @@ Where the two conflict, this file wins.
 - `README.md` is for consumers and prefers English; `README.zh.md` is its Chinese version.
 - `DESIGN.md` records positioning, naming, distribution, and invariants in Chinese.
   Keep implementation status and schedules out of it.
-- `CHANGELOG.md` records changes for developers once the first release exists.
+- `CHANGELOG.md` records changes for developers for each release.
 
 ## Implementation
 

@@ -2,8 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { ReactElement } from 'react'
 import {
+  KNOBS_DANGER_CLASS,
+  KNOBS_INPUT_GROUP_CLASS,
   KNOBS_LABELS,
+  KNOBS_LINK_BUTTON_CLASS,
   KNOBS_LOCALES,
+  KNOBS_PREVIEW_CLASS,
+  KNOBS_RESET_BUTTON_CLASS,
+  KnobItem,
   KnobRow,
   KnobsPanel,
   knobsCss,
@@ -23,9 +29,15 @@ function kids(element: Element): Element[] {
   )
 }
 
+function expand(node: Element): Element {
+  if (typeof node.type === 'function') return expand((node.type as (props: unknown) => Element)(node.props))
+  return node
+}
+
 function findClass(element: Element, className: string): Element | undefined {
-  if (String(element.props.className ?? '').split(' ').includes(className)) return element
-  return kids(element).map(child => findClass(child, className)).find(found => found !== undefined)
+  const resolved = expand(element)
+  if (String(resolved.props.className ?? '').split(' ').includes(className)) return resolved
+  return kids(resolved).map(child => findClass(child, className)).find(found => found !== undefined)
 }
 
 test('every locale carries every feedback line', () => {
@@ -76,11 +88,14 @@ test('every rule is confined to the consumer scope', () => {
     .filter(prelude => !prelude.startsWith('@'))
     .flatMap(prelude => prelude.split(/,(?![^(]*\))/))
     .map(selector => selector.trim())
-  assert.ok(selectors.length > 10)
+  assert.ok(selectors.length > 20)
   for (const selector of selectors) assert.ok(selector.includes(scope), selector)
-  assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="@miorin\/dsh-example"\] \.knobs-head/)
+  assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="@miorin\/dsh-example"\] \.knobs-head:not\(\[data-knobs-keep-heading\]\)/)
   assert.match(css, /@container \(max-width: 440px\)/)
   assert.match(css, /@container \(max-width: 520px\)/)
+  assert.match(css, /\.knobs-link-button/)
+  assert.match(css, /\.knobs-preview/)
+  assert.match(css, /\.knobs-input-group/)
   assert.equal(knobsCss('@miorin/dsh-example'), css, 'identical scopes reuse the cached sheet')
   assert.notEqual(knobsCss('@miorin/dsh-other'), css)
 })
@@ -89,23 +104,46 @@ test('scope selectors escape quotes and backslashes', () => {
   assert.equal(knobsScopeSelector('a"b\\c'), '[data-knobs-scope="a\\"b\\\\c"]')
 })
 
-test('panel renders scoped styles, heading, and list', () => {
-  const panel = KnobsPanel({ scope: 'pkg', heading: 'Layout', 'aria-label': 'x', children: 'rows' }) as Element
+test('panel renders scoped styles, heading, action, feedback, and trailing nodes', () => {
+  const panel = KnobsPanel({
+    scope: 'pkg',
+    heading: 'Layout',
+    headingAction: 'refresh',
+    keepHeadingInAggregate: true,
+    styles: '[data-knobs-scope="pkg"] .extra { color: red; }',
+    feedback: { text: 'Panel error', tone: 'alert' },
+    after: 'modal',
+    'aria-label': 'x',
+    children: 'rows',
+  }) as Element
   assert.equal(panel.props['data-knobs-scope'], 'pkg')
   assert.equal(panel.props['aria-label'], 'x')
   assert.equal(panel.props.className, 'knobs-panel')
   const [style, head, list] = kids(panel)
   assert.equal(style?.type, 'style')
-  assert.equal(style?.props.children, knobsCss('pkg'))
+  assert.equal(style?.props.children, `${knobsCss('pkg')}\n[data-knobs-scope="pkg"] .extra { color: red; }`)
+  assert.equal(head?.props['data-knobs-has-action'], '')
+  assert.equal(head?.props['data-knobs-keep-heading'], '')
   assert.equal(findClass(head!, 'knobs-heading')?.props.children, 'Layout')
-  assert.equal(list?.props.children, 'rows')
+  assert.ok(String(list?.props.children).includes('rows') || kids(list!).length === 1)
+  assert.equal(findClass(list!, 'knobs-feedback')?.props.role, 'alert')
+  assert.equal(findClass(list!, 'knobs-feedback')?.props.children, 'Panel error')
+  assert.equal((panel.props.children as unknown[])[3], 'modal')
 
   const bare = KnobsPanel({ scope: 'pkg', className: 'extra' }) as Element
   assert.equal(bare.props.className, 'knobs-panel extra')
   assert.equal(findClass(bare, 'knobs-head'), undefined)
+  assert.equal(findClass(bare, 'knobs-feedback'), undefined)
 })
 
-test('row wires title, control, and feedback', () => {
+test('item wraps custom rows with knobs-item class', () => {
+  const item = KnobItem({ className: 'custom', 'data-x': '1', children: 'body' }) as Element
+  assert.equal(item.props.className, 'knobs-item custom')
+  assert.equal(item.props['data-x'], '1')
+  assert.equal(item.props.children, 'body')
+})
+
+test('row wires title, control, alignment, extra copy, and feedback', () => {
   const toggle = () => {}
   const row = KnobRow({
     icon: 'i',
@@ -114,12 +152,16 @@ test('row wires title, control, and feedback', () => {
     indicator: 'dot',
     description: 'hint',
     descriptionId: 'd1',
+    extraCopy: 'preview',
     control: 'switch',
     feedback: { id: 'f1', text: 'Saving…' },
+    align: 'start',
     wrap: 'wide',
     'aria-busy': true,
   }) as Element
+  assert.ok(findClass(row, 'knobs-item'))
   const inner = findClass(row, 'knobs-row')!
+  assert.equal(inner.props['data-knobs-align'], 'start')
   assert.equal(inner.props['data-knobs-wrap'], 'wide')
   assert.equal(inner.props['aria-busy'], true)
   assert.equal(findClass(row, 'knobs-icon')?.props['aria-hidden'], 'true')
@@ -128,15 +170,17 @@ test('row wires title, control, and feedback', () => {
   assert.equal(title.props['data-knobs-toggle'], '')
   assert.deepEqual(kids(findClass(row, 'knobs-title-line')!).length, 1, 'text indicator is not an element')
   assert.equal(findClass(row, 'knobs-desc')?.props.id, 'd1')
+  assert.ok((findClass(row, 'knobs-copy')!.props.children as unknown[]).includes('preview'))
   assert.equal(findClass(row, 'knobs-control')?.props['aria-describedby'], 'f1')
   const feedback = findClass(row, 'knobs-feedback')!
   assert.equal(feedback.props.id, 'f1')
   assert.equal(feedback.props.role, 'status')
 })
 
-test('row defaults stay minimal', () => {
+test('row defaults stay minimal and class constants match css', () => {
   const row = KnobRow({ title: 'Default tab', titleFor: 'tab' }) as Element
   const inner = findClass(row, 'knobs-row')!
+  assert.equal(inner.props['data-knobs-align'], undefined)
   assert.equal(inner.props['data-knobs-wrap'], undefined)
   assert.equal(findClass(row, 'knobs-icon'), undefined)
   assert.equal(findClass(row, 'knobs-desc'), undefined)
@@ -153,4 +197,18 @@ test('row defaults stay minimal', () => {
 
   const alert = KnobRow({ title: 't', feedback: { id: 'e', text: 'x', tone: 'alert' } }) as Element
   assert.equal(findClass(alert, 'knobs-feedback')?.props.role, 'alert')
+
+  assert.deepEqual([
+    KNOBS_DANGER_CLASS,
+    KNOBS_LINK_BUTTON_CLASS,
+    KNOBS_PREVIEW_CLASS,
+    KNOBS_INPUT_GROUP_CLASS,
+    KNOBS_RESET_BUTTON_CLASS,
+  ], [
+    'knobs-danger',
+    'knobs-link-button',
+    'knobs-preview',
+    'knobs-input-group',
+    'knobs-reset-button',
+  ])
 })

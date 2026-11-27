@@ -5,38 +5,88 @@ function classes(...names: readonly (string | undefined)[]): string {
   return names.filter(name => name !== undefined && name !== '').join(' ')
 }
 
-export interface KnobsPanelProps extends HTMLAttributes<HTMLDivElement> {
-  /** Consumer identity, usually the package name; scopes the panel's styles. */
-  readonly scope: string
-  /** Section heading on the standalone detail page; hidden inside aggregate bundles. */
-  readonly heading?: ReactNode
-  readonly children?: ReactNode
-}
-
-/** Root of a plugin's knob section: scoped styles, the optional heading, and the row list. */
-export function KnobsPanel({ scope, heading, children, className, ...rest }: KnobsPanelProps) {
-  return (
-    <div {...rest} className={classes('knobs-panel', className)} data-knobs-scope={scope}>
-      <style>{knobsCss(scope)}</style>
-      {heading !== undefined && (
-        <div className="knobs-head">
-          <h4 className="knobs-heading">{heading}</h4>
-        </div>
-      )}
-      <div className="knobs-list">{children}</div>
-    </div>
-  )
-}
-
-/** One inline feedback line under a row. */
+/** One inline feedback line under a row or panel. */
 export interface KnobFeedback {
-  /** Element id; the control column references it through `aria-describedby`. */
-  readonly id: string
+  /** Element id; row controls reference it through `aria-describedby`. */
+  readonly id?: string
   readonly text: ReactNode
   readonly tone?: 'status' | 'alert'
 }
 
-export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+type DataAttributes = { readonly [key: `data-${string}`]: string | number | boolean | undefined }
+
+export interface KnobsPanelProps extends HTMLAttributes<HTMLDivElement>, DataAttributes {
+  /** Consumer identity, usually the package name; scopes the panel's styles. */
+  readonly scope: string
+  /** Section heading on the standalone detail page; hidden inside aggregate bundles unless kept explicitly. */
+  readonly heading?: ReactNode
+  /** Trailing action aligned with the section heading. */
+  readonly headingAction?: ReactNode
+  /** Keep the section heading visible inside aggregate bundles, such as sub-sections of a multi-section panel. */
+  readonly keepHeadingInAggregate?: boolean
+  /** Extra scoped CSS appended to the single `<style>` element of the panel. */
+  readonly styles?: string
+  /** Panel-level inline feedback rendered at the end of the list. */
+  readonly feedback?: KnobFeedback
+  /** Content rendered after the list, such as a portaled `Modal`. */
+  readonly after?: ReactNode
+  readonly children?: ReactNode
+}
+
+/** Root of a plugin's knob section: scoped styles, optional heading, row list, and trailing nodes. */
+export function KnobsPanel({
+  scope,
+  heading,
+  headingAction,
+  keepHeadingInAggregate,
+  styles,
+  feedback,
+  after,
+  children,
+  className,
+  ...rest
+}: KnobsPanelProps) {
+  const sheet = styles !== undefined && styles !== '' ? `${knobsCss(scope)}\n${styles}` : knobsCss(scope)
+  return (
+    <div {...rest} className={classes('knobs-panel', className)} data-knobs-scope={scope}>
+      <style>{sheet}</style>
+      {heading !== undefined && (
+        <div
+          className="knobs-head"
+          data-knobs-has-action={headingAction !== undefined ? '' : undefined}
+          data-knobs-keep-heading={keepHeadingInAggregate ? '' : undefined}
+        >
+          <h4 className="knobs-heading">{heading}</h4>
+          {headingAction}
+        </div>
+      )}
+      <div className="knobs-list">
+        {children}
+        {feedback !== undefined && (
+          <p id={feedback.id} className="knobs-feedback" role={feedback.tone ?? 'status'}>
+            {feedback.text}
+          </p>
+        )}
+      </div>
+      {after}
+    </div>
+  )
+}
+
+export interface KnobItemProps extends HTMLAttributes<HTMLDivElement>, DataAttributes {
+  readonly children?: ReactNode
+}
+
+/** One item wrapper inside `KnobsPanel`, so custom rows share dividers and edge padding. */
+export function KnobItem({ children, className, ...rest }: KnobItemProps) {
+  return (
+    <div {...rest} className={classes('knobs-item', className)}>
+      {children}
+    </div>
+  )
+}
+
+export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>, DataAttributes {
   /** Optional 16 px outline icon; the row reserves a 20 × 20 frame for it. */
   readonly icon?: ReactNode
   readonly title: ReactNode
@@ -45,7 +95,7 @@ export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   /** Make the title text act on the control, such as toggling a native `Switch`. */
   readonly onTitleClick?: () => void
   /**
-   * Content right after the title, typically a native `StateDot` while a write is in flight.
+   * Content right after the title, typically a native `StateDot` or `Tag`.
    * Pass it, even as `false`, to keep the title in a shared line; without it the title spans the copy column,
    * so a clickable title covers the full width.
    */
@@ -53,9 +103,13 @@ export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   readonly description?: ReactNode
   /** Element id for the description, so a control can reference it through `aria-describedby`. */
   readonly descriptionId?: string
+  /** Extra content under the description inside the copy column, such as a live preview line. */
+  readonly extraCopy?: ReactNode
   /** The native control or controls; they never shrink. */
   readonly control?: ReactNode
   readonly feedback?: KnobFeedback
+  /** Vertical alignment of row columns (`center` by default, `start` for tall input or preview rows). */
+  readonly align?: 'center' | 'start'
   /**
    * Narrow-container breakpoint: `compact` folds at 440 px, `wide` at 520 px for segmented controls
    * and inputs.
@@ -72,8 +126,10 @@ export function KnobRow({
   indicator,
   description,
   descriptionId,
+  extraCopy,
   control,
   feedback,
+  align = 'center',
   wrap = 'compact',
   className,
   ...rest
@@ -84,8 +140,13 @@ export function KnobRow({
       ? <span className="knobs-title" data-knobs-toggle="" onClick={onTitleClick}>{title}</span>
       : <span className="knobs-title">{title}</span>
   return (
-    <div className="knobs-item">
-      <div {...rest} className={classes('knobs-row', className)} data-knobs-wrap={wrap === 'wide' ? 'wide' : undefined}>
+    <KnobItem>
+      <div
+        {...rest}
+        className={classes('knobs-row', className)}
+        data-knobs-align={align === 'start' ? 'start' : undefined}
+        data-knobs-wrap={wrap === 'wide' ? 'wide' : undefined}
+      >
         {icon !== undefined && <span className="knobs-icon" aria-hidden="true">{icon}</span>}
         <div className="knobs-copy">
           {indicator === undefined
@@ -97,6 +158,7 @@ export function KnobRow({
                 </div>
               )}
           {description !== undefined && <p id={descriptionId} className="knobs-desc">{description}</p>}
+          {extraCopy}
         </div>
         {control !== undefined && (
           <div className="knobs-control" aria-describedby={feedback?.id}>
@@ -109,9 +171,17 @@ export function KnobRow({
           {feedback.text}
         </p>
       )}
-    </div>
+    </KnobItem>
   )
 }
 
 /** Class for a native outline `Button` that performs a destructive action. */
 export const KNOBS_DANGER_CLASS = 'knobs-danger'
+/** Class for an `<a>` link styled like a native outline `Button` (`sm`). */
+export const KNOBS_LINK_BUTTON_CLASS = 'knobs-link-button'
+/** Class for a secondary live preview line inside a knob row's copy column. */
+export const KNOBS_PREVIEW_CLASS = 'knobs-preview'
+/** Class for a single-line `Input` and its companion reset `Button` inside a knob row's control column. */
+export const KNOBS_INPUT_GROUP_CLASS = 'knobs-input-group'
+/** Class for the square 32 × 32 reset `Button` paired with a 32 px `Input`. */
+export const KNOBS_RESET_BUTTON_CLASS = 'knobs-reset-button'

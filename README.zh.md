@@ -6,16 +6,23 @@ DeepSeek Harness 插件在详情页绘制细粒度设置（knobs）时共用的 
 本包提供工作区设置面板样式规范的布局，插件把 DSH 原生控件放进它的槽位。
 定位、分发方式与不变量见 [DESIGN.md](DESIGN.md)。
 
-**状态**：尚未发布到 npm，工作区插件以 `link:../../packages/dsh-plugin-knobs-ui` 引用。
+## 安装与用法
 
-## 用法
+插件把本包列为 `devDependencies`，构建时内联进客户端产物，`react` 与 `@deepseek-ai/*` 保持外置。
 
-插件把本包列为 `devDependencies`，构建时内联进客户端产物，`react` 保持外置。
+```sh
+pnpm add -D @miorin/dsh-plugin-knobs-ui
+```
 
-- `KnobsPanel`：根容器。样式按 `scope` 隔离，可选的节标题在聚合包内自动隐藏。
-- `KnobRow`：一行设置，含图标、标题、状态点、描述、控件列和一条行内反馈。
+- `KnobsPanel`：根容器。样式按 `scope` 隔离（可附带 `styles`），支持标题右侧操作（`headingAction`）、
+  聚合包内保留子节标题（`keepHeadingInAggregate`）、面板级反馈（`feedback`）与列表后插槽（`after`）。
+- `KnobRow`：一行设置，含图标、标题、状态点、描述、`extraCopy`、控件列、对齐（`align`）、
+  窄容器折行（`wrap`）和行内反馈。
+- `KnobItem`：用于把定制行纳入列表分隔线和首末行距。
 - `useKnobSave`、`knobsFeedbackKey`、`knobsFeedbackTone`：保存状态与反馈文案的选择。
-- `KNOBS_LABELS`、`withKnobsLabels`：八种语言的反馈文案，并入插件自己的文案表。
-- `KNOBS_DANGER_CLASS`：危险操作按钮的样式类。
+- `KNOBS_LABELS`、`KNOBS_LOCALES`、`withKnobsLabels`：八种语言的反馈文案，并入插件自己的文案表。
+- `KNOBS_DANGER_CLASS`、`KNOBS_LINK_BUTTON_CLASS`、`KNOBS_PREVIEW_CLASS`、`KNOBS_INPUT_GROUP_CLASS`、
+  `KNOBS_RESET_BUTTON_CLASS`：危险按钮、外链按钮、实时预览与单行输入重置组合的样式类。
+- `knobsCss`、`knobsScopeSelector`：作用域样式表与选择器构建函数。
 
 完整示例见 [README.md](README.md#usage)。

@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## 0.1.0
+
+- Added `KnobsPanel`, `KnobRow`, and `KnobItem` with consumer-scoped `<style>` sheets (`data-knobs-scope`),
+  aggregate-bundle heading suppression (`[data-dsh-aggregate-member]`), optional heading actions,
+  narrow-container wrapping (`compact` 440 px / `wide` 520 px), and inline row/panel feedback.
+- Added `useKnobSave`, `knobsFeedbackKey`, `knobsFeedbackTone`, and eight-locale feedback copy (`KNOBS_LABELS`,
+  `withKnobsLabels` covering `en`, `zh`, `ja`, `de`, `es`, `fr`, `pt`, `ru`).
+- Added style-guide helper classes: `KNOBS_DANGER_CLASS`, `KNOBS_LINK_BUTTON_CLASS`, `KNOBS_PREVIEW_CLASS`,
+  `KNOBS_INPUT_GROUP_CLASS`, and `KNOBS_RESET_BUTTON_CLASS`.
