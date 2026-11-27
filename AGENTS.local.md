@@ -15,9 +15,13 @@ Where the two conflict, this file wins.
 ## Project documentation
 
 - `README.md` is for consumers and prefers English; `README.zh.md` is its Chinese version.
-- `DESIGN.md` records positioning, naming, distribution, and invariants in Chinese.
-  Keep implementation status and schedules out of it.
+- [DESIGN.md](DESIGN.md) is the product design entry point, recording positioning,
+  naming, distribution, invariants, and observable success criteria in Chinese.
+  Read it before changing public behavior or layout contracts.
+  Keep implementation status and observable criteria free of "implemented/passed" tags.
 - `CHANGELOG.md` records changes for developers for each release.
+  Keep progress, schedules, and debugging notes in task records.
+  Before closing a task, update [DESIGN.md](DESIGN.md) with approved decisions and link back to it.
 
 ## Implementation
 
