@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-plugin-knobs-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "description": "Shared React layout for fine-grained settings on DeepSeek Harness plugin detail pages.",

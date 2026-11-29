@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.1
+
+- Widened the `react` peer range to `^18.3.0 || ^19.0.0` so consumers on React 19 install without
+  `--legacy-peer-deps`.
+
 ## 0.1.0
 
 - Added `KnobsPanel`, `KnobRow`, and `KnobItem` with consumer-scoped `<style>` sheets (`data-knobs-scope`),
