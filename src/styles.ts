@@ -31,6 +31,39 @@ ${s} {
 [data-dsh-aggregate-member] ${s} .knobs-head:not([data-knobs-keep-heading]) {
   display: none;
 }
+[data-dsh-aggregate-member] ${s} .knobs-row {
+  gap: 6px 12px;
+  padding: 4px 0;
+}
+[data-dsh-aggregate-member] ${s} .knobs-item:first-child > .knobs-row {
+  padding-top: 2px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-item:last-child > .knobs-row:last-child {
+  padding-bottom: 2px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-icon {
+  height: 18px;
+  margin-top: 0;
+}
+[data-dsh-aggregate-member] ${s} .knobs-copy {
+  gap: 2px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-title {
+  font-size: 12.5px;
+  line-height: 18px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-desc,
+[data-dsh-aggregate-member] ${s} .knobs-preview,
+[data-dsh-aggregate-member] ${s} .knobs-feedback {
+  font-size: 11.5px;
+  line-height: 16px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-feedback {
+  margin-top: 2px;
+}
+[data-dsh-aggregate-member] ${s} .knobs-item:not(:last-child) > .knobs-feedback {
+  margin-bottom: 6px;
+}
 ${s} .knobs-head {
   display: flex;
   align-items: baseline;
