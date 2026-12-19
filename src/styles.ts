@@ -252,17 +252,21 @@ ${s} .knobs-link-button:focus-visible {
 }
 ${nested} .knobs-head:not([data-knobs-keep-heading]) { display: none; }
 ${nested} .knobs-heading { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
-${nested} .knobs-row { gap: 8px 12px; padding: 8px 0; }
-${nested} .knobs-icon { height: 18px; margin-top: 0; color: var(--dsw-alias-label-tertiary); }
-${nested} .knobs-icon > svg { width: 14px; height: 14px; }
-${nested} .knobs-title { font-size: 12.5px; line-height: 18px; }
+${nested} .knobs-item + .knobs-item { border-top: 0; }
+${nested} .knobs-row { gap: 8px 12px; padding: 6px 0; }
+${nested} .knobs-icon { display: none; }
+${nested} .knobs-title { font-size: 12.5px; line-height: 18px; font-weight: 450; color: var(--dsw-alias-label-secondary); }
 ${nested} .knobs-desc, ${nested} .knobs-preview, ${nested} .knobs-feedback { font-size: 11.5px; line-height: 16px; }
+${nested} .knobs-control [role='switch'] { transform: scale(0.88); opacity: 0.85; }
 ${nested} .knobs-control [role='tablist'] > button[role='tab'] { height: 22px; padding: 0 10px; font-size: 12px; line-height: 18px; }
 ${nested} .knobs-control :has(> input), ${nested} .knobs-reset-button { height: 28px; }
 ${nested} .knobs-reset-button { width: 28px; }
 ${nested} .knobs-control input { font-size: 12.5px; line-height: 18px; }
 @media (pointer: coarse) {
   ${nested} .knobs-control input { font-size: 16px; }
+}
+@container (max-width: 520px) {
+  ${nested} .knobs-row > .knobs-control { padding-inline-start: 0; }
 }
 `
   cache.set(scope, css)
