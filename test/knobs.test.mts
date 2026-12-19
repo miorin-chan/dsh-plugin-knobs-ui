@@ -92,6 +92,7 @@ test('every rule is confined to the consumer scope', () => {
   for (const selector of selectors) assert.ok(selector.includes(scope), selector)
   assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="@miorin\/dsh-example"\] \.knobs-head:not\(\[data-knobs-keep-heading\]\)/)
   assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="@miorin\/dsh-example"\] \.knobs-row/)
+  assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="@miorin\/dsh-example"\] \.knobs-control \[role='tablist'\] > button\[role='tab'\]/)
   assert.match(css, /@container \(max-width: 440px\)/)
   assert.match(css, /@container \(max-width: 520px\)/)
   assert.match(css, /\.knobs-link-button/)

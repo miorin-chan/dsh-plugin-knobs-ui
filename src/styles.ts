@@ -19,6 +19,7 @@ export function knobsCss(scope: string): string {
   const cached = cache.get(scope)
   if (cached !== undefined) return cached
   const s = knobsScopeSelector(scope)
+  const nested = `[data-dsh-aggregate-member] ${s}`
   const css = `
 ${s} {
   display: flex;
@@ -27,42 +28,6 @@ ${s} {
   min-width: 0;
   container-type: inline-size;
   color: var(--dsw-alias-label-primary);
-}
-[data-dsh-aggregate-member] ${s} .knobs-head:not([data-knobs-keep-heading]) {
-  display: none;
-}
-[data-dsh-aggregate-member] ${s} .knobs-row {
-  gap: 6px 12px;
-  padding: 4px 0;
-}
-[data-dsh-aggregate-member] ${s} .knobs-item:first-child > .knobs-row {
-  padding-top: 2px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-item:last-child > .knobs-row:last-child {
-  padding-bottom: 2px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-icon {
-  height: 18px;
-  margin-top: 0;
-}
-[data-dsh-aggregate-member] ${s} .knobs-copy {
-  gap: 2px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-title {
-  font-size: 12.5px;
-  line-height: 18px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-desc,
-[data-dsh-aggregate-member] ${s} .knobs-preview,
-[data-dsh-aggregate-member] ${s} .knobs-feedback {
-  font-size: 11.5px;
-  line-height: 16px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-feedback {
-  margin-top: 2px;
-}
-[data-dsh-aggregate-member] ${s} .knobs-item:not(:last-child) > .knobs-feedback {
-  margin-bottom: 6px;
 }
 ${s} .knobs-head {
   display: flex;
@@ -284,6 +249,20 @@ ${s} .knobs-link-button:focus-visible {
   ${s} .knobs-row:not(:has(> .knobs-icon)) > .knobs-control {
     padding-inline-start: 0;
   }
+}
+${nested} .knobs-head:not([data-knobs-keep-heading]) { display: none; }
+${nested} .knobs-heading { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+${nested} .knobs-row { gap: 8px 12px; padding: 8px 0; }
+${nested} .knobs-icon { height: 18px; margin-top: 0; color: var(--dsw-alias-label-tertiary); }
+${nested} .knobs-icon > svg { width: 14px; height: 14px; }
+${nested} .knobs-title { font-size: 12.5px; line-height: 18px; }
+${nested} .knobs-desc, ${nested} .knobs-preview, ${nested} .knobs-feedback { font-size: 11.5px; line-height: 16px; }
+${nested} .knobs-control [role='tablist'] > button[role='tab'] { height: 22px; padding: 0 10px; font-size: 12px; line-height: 18px; }
+${nested} .knobs-control :has(> input), ${nested} .knobs-reset-button { height: 28px; }
+${nested} .knobs-reset-button { width: 28px; }
+${nested} .knobs-control input { font-size: 12.5px; line-height: 18px; }
+@media (pointer: coarse) {
+  ${nested} .knobs-control input { font-size: 16px; }
 }
 `
   cache.set(scope, css)
