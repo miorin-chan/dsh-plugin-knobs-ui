@@ -30,9 +30,9 @@ ${s} {
   container-type: inline-size;
   color: var(--dsw-alias-label-primary);
 }
-/* The first and last rows bring 4px of their own, a heading none. Both ends of a panel thus keep 12px.
+/* The first and last rows bring 4px of their own, a heading or note none. Both ends of a panel thus keep 12px.
    Between two panels the plugin sets the distance. */
-${s}:not(:has(> .knobs-head)) { padding-top: 8px; }
+${s}:not(:has(> .knobs-head, > .knobs-note)) { padding-top: 8px; }
 ${s}:is([data-knobs-scope] ~ *) { padding-top: 0; }
 ${s}:has(~ [data-knobs-scope]) { padding-bottom: 0; }
 ${s} .knobs-head {
@@ -51,6 +51,15 @@ ${s} .knobs-heading {
   font-weight: 500;
   color: var(--dsw-alias-label-primary);
 }
+${s} .knobs-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+/* Read as the heading's second line, 3px apart like a row's title and description. */
+${s} .knobs-head + .knobs-note { margin-top: -5px; }
 ${s} .knobs-list {
   display: flex;
   flex-direction: column;
@@ -259,12 +268,13 @@ ${s} .knobs-link-button:focus-visible {
 /* The surrounding list spaces its members itself. */
 ${nested} { padding-block: 0; }
 ${nested} .knobs-head:not([data-knobs-keep-heading]) { display: none; }
+${nested} .knobs-head:not([data-knobs-keep-heading]) + .knobs-note { margin-top: 0; }
 ${nested} .knobs-heading { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
 ${nested} .knobs-item + .knobs-item { border-top: 0; }
 ${nested} .knobs-row { gap: 8px 12px; padding: 6px 0; }
 ${nested} .knobs-icon { display: none; }
 ${nested} .knobs-title { font-size: 12.5px; line-height: 18px; font-weight: 450; color: var(--dsw-alias-label-secondary); }
-${nested} .knobs-desc, ${nested} .knobs-preview, ${nested} .knobs-feedback { font-size: 11.5px; line-height: 16px; }
+${nested} .knobs-note, ${nested} .knobs-desc, ${nested} .knobs-preview, ${nested} .knobs-feedback { font-size: 11.5px; line-height: 16px; }
 ${nested} .knobs-control [role='switch'] { transform: scale(0.88); opacity: 0.85; }
 ${nested} .knobs-control [role='tablist'] > button[role='tab'] { height: 22px; padding: 0 10px; font-size: 12px; line-height: 18px; }
 ${nested} .knobs-control :has(> input), ${nested} .knobs-reset-button { height: 28px; }

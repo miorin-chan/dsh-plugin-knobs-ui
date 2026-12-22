@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Added `note` to `KnobsPanel`: a quiet line under the heading that stays visible
+  when a surrounding list hides the heading.
+- Added the shared `localOnly` text in eight languages for settings kept in browser storage,
+  and the `KnobsLabelKey` type.
+
 ## 0.1.2
 
 - Added space above and below a panel on the plugin detail page.

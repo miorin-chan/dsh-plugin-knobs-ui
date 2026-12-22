@@ -24,6 +24,8 @@ export interface KnobsPanelProps extends HTMLAttributes<HTMLDivElement>, DataAtt
   readonly headingAction?: ReactNode
   /** Keep the section heading visible inside aggregate bundles, such as sub-sections of a multi-section panel. */
   readonly keepHeadingInAggregate?: boolean
+  /** Quiet line above the list about the whole panel, such as where its settings are saved. */
+  readonly note?: ReactNode
   /** Extra scoped CSS appended to the single `<style>` element of the panel. */
   readonly styles?: string
   /** Panel-level inline feedback rendered at the end of the list. */
@@ -39,6 +41,7 @@ export function KnobsPanel({
   heading,
   headingAction,
   keepHeadingInAggregate,
+  note,
   styles,
   feedback,
   after,
@@ -60,6 +63,7 @@ export function KnobsPanel({
           {headingAction}
         </div>
       )}
+      {note !== undefined && <p className="knobs-note">{note}</p>}
       <div className="knobs-list">
         {children}
         {feedback !== undefined && (

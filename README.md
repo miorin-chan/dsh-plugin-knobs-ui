@@ -61,15 +61,18 @@ function ModeSetting({ view, t, form }) {
 
 | Export | Purpose |
 | --- | --- |
-| `KnobsPanel` | Root with scoped `<style>` (`scope` + optional `styles`), heading (`headingAction`, `keepHeadingInAggregate`), row list, `feedback`, and `after` (such as a portaled `Modal`). |
+| `KnobsPanel` | Root with scoped `<style>` (`scope` + optional `styles`), heading (`headingAction`, `keepHeadingInAggregate`), `note` under it, row list, `feedback`, and `after` (such as a portaled `Modal`). |
 | `KnobRow` | Icon, title, indicator, description, `extraCopy`, control column, `align`, `wrap` (`compact` / `wide`), and inline `feedback`. |
 | `KnobItem` | Item wrapper inside `KnobsPanel` so custom rows share dividers and edge padding. |
 | `useKnobSave` | Optimistic value, failure flag, and a single in-flight save. |
 | `knobsFeedbackKey`, `knobsFeedbackTone` | Which feedback line to show and how assistive technology announces it. |
-| `KNOBS_LABELS`, `KNOBS_LOCALES`, `withKnobsLabels` | Feedback text in `en zh ja de es fr pt ru`, merged into a plugin's label tables. |
+| `KNOBS_LABELS`, `KNOBS_LOCALES`, `withKnobsLabels` | Feedback text and the `localOnly` panel note in `en zh ja de es fr pt ru`, merged into a plugin's label tables. |
 | `KNOBS_DANGER_CLASS`, `KNOBS_LINK_BUTTON_CLASS` | Outline danger `Button` overrides and button-styled external `<a>` link. |
 | `KNOBS_PREVIEW_CLASS`, `KNOBS_INPUT_GROUP_CLASS`, `KNOBS_RESET_BUTTON_CLASS` | Secondary live preview line, single-line `Input` + reset `Button` wrapper, and 32 × 32 reset button class. |
 | `knobsCss`, `knobsScopeSelector` | Underlying scoped stylesheet builder and escaped scope attribute selector. |
+
+When the settings live in browser storage, pass `note={t('localOnly')}` to `KnobsPanel`,
+so readers know that other browsers and devices keep their own values.
 
 ## Development
 

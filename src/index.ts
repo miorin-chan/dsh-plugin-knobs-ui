@@ -12,5 +12,5 @@ export type { KnobFeedback, KnobItemProps, KnobRowProps, KnobsPanelProps } from 
 export { knobsFeedbackKey, knobsFeedbackTone, useKnobSave } from './feedback.js'
 export type { KnobSave, KnobsFeedbackState, KnobsSourceStatus } from './feedback.js'
 export { KNOBS_LABELS, KNOBS_LOCALES, withKnobsLabels } from './labels.js'
-export type { KnobsFeedbackKey, KnobsLabelTable, KnobsLocale } from './labels.js'
+export type { KnobsFeedbackKey, KnobsLabelKey, KnobsLabelTable, KnobsLocale } from './labels.js'
 export { knobsCss, knobsScopeSelector } from './styles.js'

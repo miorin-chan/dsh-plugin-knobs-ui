@@ -40,7 +40,7 @@ function findClass(element: Element, className: string): Element | undefined {
   return kids(resolved).map(child => findClass(child, className)).find(found => found !== undefined)
 }
 
-test('every locale carries every feedback line', () => {
+test('every locale carries every shared text', () => {
   const keys = Object.keys(KNOBS_LABELS.en).sort()
   assert.deepEqual(Object.keys(KNOBS_LABELS).sort(), [...KNOBS_LOCALES].sort())
   for (const locale of KNOBS_LOCALES) {
@@ -49,7 +49,7 @@ test('every locale carries every feedback line', () => {
   }
 })
 
-test('plugin labels extend and override the feedback text', () => {
+test('plugin labels extend and override the shared text', () => {
   const own = Object.fromEntries(KNOBS_LOCALES.map(locale => [locale, { mode: `mode-${locale}` }])) as
     Record<(typeof KNOBS_LOCALES)[number], { mode: string, saving?: string }>
   own.zh = { mode: '模式', saving: '写入中…' }
@@ -106,7 +106,7 @@ test('a panel keeps equal space at both ends, except beside another panel or ins
   const css = knobsCss('pkg'), scope = '[data-knobs-scope="pkg"]'
   const order = [
     'padding-block: 12px 8px;',
-    `${scope}:not(:has(> .knobs-head)) { padding-top: 8px; }`,
+    `${scope}:not(:has(> .knobs-head, > .knobs-note)) { padding-top: 8px; }`,
     `${scope}:is([data-knobs-scope] ~ *) { padding-top: 0; }`,
     `${scope}:has(~ [data-knobs-scope]) { padding-bottom: 0; }`,
     `[data-dsh-aggregate-member] ${scope} { padding-block: 0; }`,
@@ -144,12 +144,26 @@ test('panel renders scoped styles, heading, action, feedback, and trailing nodes
   assert.ok(String(list?.props.children).includes('rows') || kids(list!).length === 1)
   assert.equal(findClass(list!, 'knobs-feedback')?.props.role, 'alert')
   assert.equal(findClass(list!, 'knobs-feedback')?.props.children, 'Panel error')
-  assert.equal((panel.props.children as unknown[])[3], 'modal')
+  assert.equal((panel.props.children as unknown[]).at(-1), 'modal')
 
   const bare = KnobsPanel({ scope: 'pkg', className: 'extra' }) as Element
   assert.equal(bare.props.className, 'knobs-panel extra')
   assert.equal(findClass(bare, 'knobs-head'), undefined)
   assert.equal(findClass(bare, 'knobs-feedback'), undefined)
+})
+
+test('panel note sits between the heading and the list and outlives a hidden heading', () => {
+  const panel = KnobsPanel({ scope: 'pkg', heading: 'Layout', note: KNOBS_LABELS.en.localOnly, children: 'rows' }) as Element
+  assert.deepEqual(kids(panel).map(child => child.props.className), [undefined, 'knobs-head', 'knobs-note', 'knobs-list'])
+  assert.equal(findClass(panel, 'knobs-note')?.props.children, KNOBS_LABELS.en.localOnly)
+
+  const headless = KnobsPanel({ scope: 'pkg', note: 'note' }) as Element
+  assert.deepEqual(kids(headless).map(child => child.props.className), [undefined, 'knobs-note', 'knobs-list'])
+  assert.equal(findClass(KnobsPanel({ scope: 'pkg', heading: 'Layout' }) as Element, 'knobs-note'), undefined)
+
+  const css = knobsCss('pkg')
+  assert.match(css, /\[data-dsh-aggregate-member\] \[data-knobs-scope="pkg"\] \.knobs-head:not\(\[data-knobs-keep-heading\]\) \+ \.knobs-note \{ margin-top: 0; \}/)
+  assert.doesNotMatch(css, /\.knobs-note[^{}]*\{[^}]*display: none/)
 })
 
 test('item wraps custom rows with knobs-item class', () => {
