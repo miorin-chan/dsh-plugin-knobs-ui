@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.1.3 — 2026-12-22
 
 - Added `note` to `KnobsPanel`: a quiet line under the heading that stays visible
   when a surrounding list hides the heading.
