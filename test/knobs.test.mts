@@ -102,6 +102,20 @@ test('every rule is confined to the consumer scope', () => {
   assert.notEqual(knobsCss('@miorin/dsh-other'), css)
 })
 
+test('a panel keeps equal space at both ends, except beside another panel or inside a list of members', () => {
+  const css = knobsCss('pkg'), scope = '[data-knobs-scope="pkg"]'
+  const order = [
+    'padding-block: 12px 8px;',
+    `${scope}:not(:has(> .knobs-head)) { padding-top: 8px; }`,
+    `${scope}:is([data-knobs-scope] ~ *) { padding-top: 0; }`,
+    `${scope}:has(~ [data-knobs-scope]) { padding-bottom: 0; }`,
+    `[data-dsh-aggregate-member] ${scope} { padding-block: 0; }`,
+  ].map(rule => css.indexOf(rule))
+  assert.ok(order.every(index => index >= 0), String(order))
+  // The last four are equally specific, so the later one wins.
+  assert.deepEqual(order, [...order].sort((a, b) => a - b))
+})
+
 test('scope selectors escape quotes and backslashes', () => {
   assert.equal(knobsScopeSelector('a"b\\c'), '[data-knobs-scope="a\\"b\\\\c"]')
 })

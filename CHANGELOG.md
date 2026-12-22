@@ -2,10 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Added space above and below a panel on the plugin detail page.
+  Both ends now keep 12 px of their own.
+  Stacked panels and panels inside `[data-dsh-aggregate-member]` leave their distance to the surrounding layout.
+
 ## 0.1.1
 
-- Widened the `react` peer range to `^18.3.0 || ^19.0.0` so consumers on React 19 install without
-  `--legacy-peer-deps`.
+- Widened the `react` peer range to `^18.3.0 || ^19.0.0` so consumers on React 19 install without `--legacy-peer-deps`.
 
 ## 0.1.0
 

@@ -26,9 +26,15 @@ ${s} {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  padding-block: 12px 8px;
   container-type: inline-size;
   color: var(--dsw-alias-label-primary);
 }
+/* The first and last rows bring 4px of their own, a heading none. Both ends of a panel thus keep 12px.
+   Between two panels the plugin sets the distance. */
+${s}:not(:has(> .knobs-head)) { padding-top: 8px; }
+${s}:is([data-knobs-scope] ~ *) { padding-top: 0; }
+${s}:has(~ [data-knobs-scope]) { padding-bottom: 0; }
 ${s} .knobs-head {
   display: flex;
   align-items: baseline;
@@ -250,6 +256,8 @@ ${s} .knobs-link-button:focus-visible {
     padding-inline-start: 0;
   }
 }
+/* The surrounding list spaces its members itself. */
+${nested} { padding-block: 0; }
 ${nested} .knobs-head:not([data-knobs-keep-heading]) { display: none; }
 ${nested} .knobs-heading { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
 ${nested} .knobs-item + .knobs-item { border-top: 0; }
