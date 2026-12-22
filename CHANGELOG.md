@@ -2,11 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.1.2
 
 - Added space above and below a panel on the plugin detail page.
   Both ends now keep 12 px of their own.
   Stacked panels and panels inside `[data-dsh-aggregate-member]` leave their distance to the surrounding layout.
+- Panels inside `[data-dsh-aggregate-member]` now use smaller text and controls, tighter rows,
+  and no dividers or row icons.
 
 ## 0.1.1
 
