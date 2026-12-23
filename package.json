@@ -24,6 +24,7 @@
     "README.zh.md",
     "DESIGN.md",
     "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
     "CHANGELOG.md"
   ],
   "engines": {
@@ -43,7 +44,9 @@
   "devDependencies": {
     "@types/node": "22.20.5",
     "@types/react": "19.3.3",
+    "@types/react-test-renderer": "19.3.1",
     "react": "19.3.1",
+    "react-test-renderer": "19.3.1",
     "typescript": "5.7.3"
   },
   "publishConfig": {

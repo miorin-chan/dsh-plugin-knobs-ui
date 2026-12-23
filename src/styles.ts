@@ -8,10 +8,15 @@
 
 const cache = new Map<string, string>()
 
-/** Attribute selector for a consumer scope, escaped for a double-quoted CSS string. */
+/** `[name="value"]` with `value` escaped for a double-quoted CSS string. */
+export function attributeSelector(name: string, value: string): string {
+  const escaped = value.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\a ')
+  return `[${name}="${escaped}"]`
+}
+
+/** Attribute selector for the panels of a consumer scope. */
 export function knobsScopeSelector(scope: string): string {
-  const escaped = scope.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\a ')
-  return `[data-knobs-scope="${escaped}"]`
+  return attributeSelector('data-knobs-scope', scope)
 }
 
 /** CSS for the panels of `scope`; identical scopes share one cached string. */

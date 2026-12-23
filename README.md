@@ -6,6 +6,7 @@ on their plugin detail pages.
 The name says what the package is not: it is not the native DSH settings interface,
 and it covers small adjustments such as modes, visibility, and thresholds.
 It supplies the layout from the workspace settings panel style guide; plugins place native DSH controls in its slots.
+It also has a three-position switch for a row that stands for a group of switches, which DSH does not offer.
 See [DESIGN.md](DESIGN.md) for scope, distribution, and invariants.
 
 ## Installation
@@ -70,9 +71,34 @@ function ModeSetting({ view, t, form }) {
 | `KNOBS_DANGER_CLASS`, `KNOBS_LINK_BUTTON_CLASS` | Outline danger `Button` overrides and button-styled external `<a>` link. |
 | `KNOBS_PREVIEW_CLASS`, `KNOBS_INPUT_GROUP_CLASS`, `KNOBS_RESET_BUTTON_CLASS` | Secondary live preview line, single-line `Input` + reset `Button` wrapper, and 32 × 32 reset button class. |
 | `knobsCss`, `knobsScopeSelector` | Underlying scoped stylesheet builder and escaped scope attribute selector. |
+| `KnobTriSwitch`, `knobTriSwitchCss` | Switch with the positions off, partly on, and on, and its stylesheet. Works outside `KnobsPanel` too. |
 
 When the settings live in browser storage, pass `note={t('localOnly')}` to `KnobsPanel`,
 so readers know that other browsers and devices keep their own values.
+
+### Three-position switch
+
+`KnobTriSwitch` shows `state` (`off`, `mixed`, or `on`) and reports the end a user chooses through `onTarget`.
+Mount `knobTriSwitchCss(scope)` once near the switches, or pass it to the `styles` of a `KnobsPanel`.
+
+```tsx
+<style>{knobTriSwitchCss('@miorin/dsh-example')}</style>
+<KnobTriSwitch
+  scope="@miorin/dsh-example"
+  state={group.state}
+  label={group.title}
+  describedBy={statusId}
+  disabled={!writable}
+  pendingTarget={request?.target}
+  onTarget={target => { void setGroup(target) }}
+/>
+```
+
+- `pendingTarget` holds the switch at the requested end while a change is in flight.
+  It ignores input but keeps keyboard focus.
+- `onDragEnd` passes the event time until which a pointer click still belongs to the drag.
+  Use it when the switch sits inside a clickable element such as `<summary>`, or is replaced after a change.
+- `autoFocus` moves focus to the switch when it replaces another control.
 
 ## Development
 

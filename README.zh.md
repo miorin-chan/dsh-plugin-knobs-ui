@@ -4,6 +4,7 @@ DeepSeek Harness 插件在详情页绘制细粒度设置（knobs）时共用的 
 
 包名表明它不是 DSH 原生设置界面，调节的是模式、显隐、阈值这类细节。
 本包提供工作区设置面板样式规范的布局，插件把 DSH 原生控件放进它的槽位。
+一行设置代表一组开关时，可以用本包的三态开关显示「部分开启」，DSH 没有这种控件。
 定位、分发方式与不变量见 [DESIGN.md](DESIGN.md)。
 
 ## 安装与用法
@@ -26,5 +27,9 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
 - `KNOBS_DANGER_CLASS`、`KNOBS_LINK_BUTTON_CLASS`、`KNOBS_PREVIEW_CLASS`、`KNOBS_INPUT_GROUP_CLASS`、
   `KNOBS_RESET_BUTTON_CLASS`：危险按钮、外链按钮、实时预览与单行输入重置组合的样式类。
 - `knobsCss`、`knobsScopeSelector`：作用域样式表与选择器构建函数。
+- `KnobTriSwitch`、`knobTriSwitchCss`：三态开关及其样式，也可以在 `KnobsPanel` 之外使用。
+  `state` 取 `off`、`mixed` 或 `on`，用户选择的一端经 `onTarget` 传回。
+  请求进行中传 `pendingTarget`，开关停在目标位置并保留焦点。
+  放在 `<summary>` 等可点击元素里时，用 `onDragEnd` 给出的截止时间忽略拖动带来的误点。
 
 完整示例见 [README.md](README.md#usage)。

@@ -14,3 +14,5 @@ export type { KnobSave, KnobsFeedbackState, KnobsSourceStatus } from './feedback
 export { KNOBS_LABELS, KNOBS_LOCALES, withKnobsLabels } from './labels.js'
 export type { KnobsFeedbackKey, KnobsLabelKey, KnobsLabelTable, KnobsLocale } from './labels.js'
 export { knobsCss, knobsScopeSelector } from './styles.js'
+export { KnobTriSwitch, knobTriSwitchCss } from './tri-switch.js'
+export type { KnobTriSwitchProps, KnobTriSwitchState, KnobTriSwitchTarget } from './tri-switch.js'

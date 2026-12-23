@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Added `KnobTriSwitch` and `knobTriSwitchCss`: a switch with the positions off, partly on,
+  and on for a row that stands for a group of switches, with drag, click, keyboard, and pending behavior.
+
 ## 0.1.3 — 2026-12-22
 
 - Added `note` to `KnobsPanel`: a quiet line under the heading that stays visible
