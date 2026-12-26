@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import { forwardRef, type HTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { knobsCss } from './styles.js'
 
 function classes(...names: readonly (string | undefined)[]): string {
@@ -112,8 +112,10 @@ export interface KnobRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   /** The native control or controls; they never shrink. */
   readonly control?: ReactNode
   readonly feedback?: KnobFeedback
-  /** Vertical alignment of row columns (`center` by default, `start` for tall input or preview rows). */
+  /** Vertical alignment of row columns (defaults to `start` when `below` is present, else `center`). */
   readonly align?: 'center' | 'start'
+  /** Full-width content rendered below the row header inside the same item, such as a `KnobTextarea`. */
+  readonly below?: ReactNode
   /**
    * Narrow-container breakpoint: `compact` folds at 440 px, `wide` at 520 px for segmented controls
    * and inputs.
@@ -133,11 +135,13 @@ export function KnobRow({
   extraCopy,
   control,
   feedback,
-  align = 'center',
+  align,
+  below,
   wrap = 'compact',
   className,
   ...rest
 }: KnobRowProps) {
+  const effectiveAlign = align ?? (below !== undefined ? 'start' : 'center')
   const titleElement = titleFor !== undefined
     ? <label className="knobs-title" htmlFor={titleFor}>{title}</label>
     : onTitleClick !== undefined
@@ -148,7 +152,7 @@ export function KnobRow({
       <div
         {...rest}
         className={classes('knobs-row', className)}
-        data-knobs-align={align === 'start' ? 'start' : undefined}
+        data-knobs-align={effectiveAlign === 'start' ? 'start' : undefined}
         data-knobs-wrap={wrap === 'wide' ? 'wide' : undefined}
       >
         {icon !== undefined && <span className="knobs-icon" aria-hidden="true">{icon}</span>}
@@ -170,6 +174,7 @@ export function KnobRow({
           </div>
         )}
       </div>
+      {below !== undefined && <div className="knobs-below">{below}</div>}
       {feedback !== undefined && (
         <p id={feedback.id} className="knobs-feedback" role={feedback.tone ?? 'status'}>
           {feedback.text}
@@ -178,6 +183,29 @@ export function KnobRow({
     </KnobItem>
   )
 }
+
+export interface KnobTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, DataAttributes {
+  /** Use a taller minimum height (132 px instead of 76 px) for longer templates or JSON blocks. */
+  readonly tall?: boolean
+}
+
+/** Class for a multi-line `<textarea>` styled to match native DSH `Input`. */
+export const KNOBS_TEXTAREA_CLASS = 'knobs-textarea'
+
+/** Multi-line `<textarea>` styled to match native DSH `Input` borders, focus ring, and coarse-pointer sizing. */
+export const KnobTextarea = forwardRef<HTMLTextAreaElement, KnobTextareaProps>(function KnobTextarea(
+  { tall, className, ...rest },
+  ref,
+) {
+  return (
+    <textarea
+      {...rest}
+      ref={ref}
+      className={classes(KNOBS_TEXTAREA_CLASS, className)}
+      data-knobs-tall={tall ? '' : undefined}
+    />
+  )
+})
 
 /** Class for a native outline `Button` that performs a destructive action. */
 export const KNOBS_DANGER_CLASS = 'knobs-danger'

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Added `KnobRow` `below` slot (defaulting row alignment to `start`),
+  `KnobTextarea` / `KNOBS_TEXTAREA_CLASS` (styled to match native `Input`, with optional `tall` height),
+  and `useKnobTextDraft` for single-line and multi-line text drafts with reset-vs-blur race prevention.
+
 ## 0.1.4 — 2026-12-26
 
 - Added `KnobTriSwitch` and `knobTriSwitchCss`: a switch with the positions off, partly on,

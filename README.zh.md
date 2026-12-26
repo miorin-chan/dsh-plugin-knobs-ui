@@ -18,8 +18,12 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
 - `KnobsPanel`：根容器。样式按 `scope` 隔离（可附带 `styles`），支持标题右侧操作（`headingAction`）、
   聚合包内保留子节标题（`keepHeadingInAggregate`）、标题下的整节说明（`note`）、
   面板级反馈（`feedback`）与列表后插槽（`after`）。
-- `KnobRow`：一行设置，含图标、标题、状态点、描述、`extraCopy`、控件列、对齐（`align`）、
-  窄容器折行（`wrap`）和行内反馈。
+- `KnobRow`：一行设置，含图标、标题、状态点、描述、`extraCopy`、控件列、对齐（`align`，
+  传 `below` 时默认 `start`）、行下全宽内容槽（`below`）、窄容器折行（`wrap`）和行内反馈。
+- `KnobTextarea`、`KNOBS_TEXTAREA_CLASS`：对齐原生 `Input` 边框、
+  焦点环与触控字号的多行 `<textarea>`（`tall` 设为 `132px` 最小高度）。
+- `useKnobTextDraft`：管理文本草稿、失焦同步、单行 `Enter` / 多行 `Meta`/`Ctrl`+`Enter` 提交、`Escape` 回退，
+  以及重置按钮防 `blur` 竞态。
 - `KnobItem`：用于把定制行纳入列表分隔线和首末行距。
 - `useKnobSave`、`knobsFeedbackKey`、`knobsFeedbackTone`：保存状态与反馈文案的选择。
 - `KNOBS_LABELS`、`KNOBS_LOCALES`、`withKnobsLabels`：八种语言的反馈文案与 `localOnly` 说明，并入插件自己的文案表。

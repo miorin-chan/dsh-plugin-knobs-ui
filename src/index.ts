@@ -4,11 +4,15 @@ export {
   KNOBS_LINK_BUTTON_CLASS,
   KNOBS_PREVIEW_CLASS,
   KNOBS_RESET_BUTTON_CLASS,
+  KNOBS_TEXTAREA_CLASS,
   KnobItem,
   KnobRow,
+  KnobTextarea,
   KnobsPanel,
 } from './components.js'
-export type { KnobFeedback, KnobItemProps, KnobRowProps, KnobsPanelProps } from './components.js'
+export type { KnobFeedback, KnobItemProps, KnobRowProps, KnobTextareaProps, KnobsPanelProps } from './components.js'
+export { useKnobTextDraft } from './draft.js'
+export type { KnobTextDraft, UseKnobTextDraftOptions } from './draft.js'
 export { knobsFeedbackKey, knobsFeedbackTone, useKnobSave } from './feedback.js'
 export type { KnobSave, KnobsFeedbackState, KnobsSourceStatus } from './feedback.js'
 export { KNOBS_LABELS, KNOBS_LOCALES, withKnobsLabels } from './labels.js'

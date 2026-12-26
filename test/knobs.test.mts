@@ -9,6 +9,7 @@ import {
   KNOBS_LOCALES,
   KNOBS_PREVIEW_CLASS,
   KNOBS_RESET_BUTTON_CLASS,
+  KNOBS_TEXTAREA_CLASS,
   KnobItem,
   KnobRow,
   KnobsPanel,
@@ -98,6 +99,8 @@ test('every rule is confined to the consumer scope', () => {
   assert.match(css, /\.knobs-link-button/)
   assert.match(css, /\.knobs-preview/)
   assert.match(css, /\.knobs-input-group/)
+  assert.match(css, /\.knobs-below/)
+  assert.match(css, /\.knobs-textarea/)
   assert.equal(knobsCss('@miorin/dsh-example'), css, 'identical scopes reuse the cached sheet')
   assert.notEqual(knobsCss('@miorin/dsh-other'), css)
 })
@@ -234,11 +237,32 @@ test('row defaults stay minimal and class constants match css', () => {
     KNOBS_PREVIEW_CLASS,
     KNOBS_INPUT_GROUP_CLASS,
     KNOBS_RESET_BUTTON_CLASS,
+    KNOBS_TEXTAREA_CLASS,
   ], [
     'knobs-danger',
     'knobs-link-button',
     'knobs-preview',
     'knobs-input-group',
     'knobs-reset-button',
+    'knobs-textarea',
   ])
+})
+
+test('row below slot defaults align to start and renders before feedback', () => {
+  const belowRow = KnobRow({
+    title: 'Prompt',
+    below: 'editor',
+    feedback: { id: 'f1', text: 'hint' },
+  }) as Element
+  const inner = findClass(belowRow, 'knobs-row')!
+  assert.equal(inner.props['data-knobs-align'], 'start')
+  const itemKids = kids(belowRow)
+  assert.deepEqual(
+    itemKids.map(child => child.props.className),
+    ['knobs-row', 'knobs-below', 'knobs-feedback'],
+  )
+  assert.equal(itemKids[1]?.props.children, 'editor')
+
+  const centered = KnobRow({ title: 'Prompt', align: 'center', below: 'editor' }) as Element
+  assert.equal(findClass(centered, 'knobs-row')?.props['data-knobs-align'], undefined)
 })
