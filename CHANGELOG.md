@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.1.4 — 2026-12-26
 
 - Added `KnobTriSwitch` and `knobTriSwitchCss`: a switch with the positions off, partly on,
   and on for a row that stands for a group of switches, with drag, click, keyboard, and pending behavior.
