@@ -22,6 +22,8 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
   传 `below` 时默认 `start`）、行下全宽内容槽（`below`）、窄容器折行（`wrap`）和行内反馈。
 - `KnobTextarea`、`KNOBS_TEXTAREA_CLASS`：对齐原生 `Input` 边框、
   焦点环与触控字号的多行 `<textarea>`（`tall` 设为 `132px` 最小高度）。
+- `useKnobConfigForm`、`useKnobField`、`useKnobNumberDraft`：分别封装 `ConfigForm` 订阅（`useSyncExternalStore`）、
+  单行乐观保存与 `rowFeedback(t, id?)`、以及基于 `useKnobTextDraft` 的数字草稿校验与重置。
 - `useKnobTextDraft`：管理文本草稿、失焦同步、单行 `Enter` / 多行 `Meta`/`Ctrl`+`Enter` 提交、`Escape` 回退，
   以及重置按钮防 `blur` 竞态。
 - `KnobItem`：用于把定制行纳入列表分隔线和首末行距。
@@ -35,5 +37,8 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
   `state` 取 `off`、`mixed` 或 `on`，用户选择的一端经 `onTarget` 传回。
   请求进行中传 `pendingTarget`，开关停在目标位置并保留焦点。
   放在 `<summary>` 等可点击元素里时，用 `onDragEnd` 给出的截止时间忽略拖动带来的误点。
+
+- `@miorin/dsh-plugin-knobs-ui/host`：零 `react`、零 `@deepseek-ai/*`、零 `zod` 的宿主端辅助子路径，
+  提供 `disableAutoSettingsForm`、`readVolatile` 与 `defineZodLikeSchema`。
 
 完整示例见 [README.md](README.md#usage)。

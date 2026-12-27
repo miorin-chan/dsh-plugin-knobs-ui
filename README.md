@@ -65,6 +65,9 @@ function ModeSetting({ view, t, form }) {
 | `KnobsPanel` | Root with scoped `<style>` (`scope` + optional `styles`), heading (`headingAction`, `keepHeadingInAggregate`), `note` under it, row list, `feedback`, and `after` (such as a portaled `Modal`). |
 | `KnobRow` | Icon, title, indicator, description, `extraCopy`, control column, `align` (defaults to `start` when `below` is set), full-width `below` slot, `wrap` (`compact` / `wide`), and inline `feedback`. |
 | `KnobTextarea`, `KNOBS_TEXTAREA_CLASS` | Multi-line `<textarea>` styled to match native DSH `Input` borders, focus ring, invalid state, and coarse-pointer sizing (`tall` sets a 132 px minimum height). |
+| `useKnobConfigForm` | Subscribes to a `ConfigForm` (or structural stand-in) through `useSyncExternalStore`, returning `status`, `writable`, `canEdit`, `revision`, `rawValue`, and normalized `value`. |
+| `useKnobField` | Combines `useKnobSave`, editability guards, `equals` deduplication, feedback key selection, and `rowFeedback(t, id?)` for one knob row. |
+| `useKnobNumberDraft` | Builds numeric draft editing on `useKnobTextDraft<HTMLInputElement>` with live validity, normalized commit, `Escape` revert, external value clearing, and reset-to-default handling. |
 | `useKnobTextDraft` | Draft text state with external sync while unfocused, single-line (`Enter`) or multi-line (`Meta`/`Ctrl`+`Enter`) commit, `Escape` revert, and reset-vs-blur race prevention. |
 | `KnobItem` | Item wrapper inside `KnobsPanel` so custom rows share dividers and edge padding. |
 | `useKnobSave` | Optimistic value, failure flag, and a single in-flight save. |
@@ -77,6 +80,17 @@ function ModeSetting({ view, t, form }) {
 
 When the settings live in browser storage, pass `note={t('localOnly')}` to `KnobsPanel`,
 so readers know that other browsers and devices keep their own values.
+
+### Host helpers (`@miorin/dsh-plugin-knobs-ui/host`)
+
+Import host-side helpers from `@miorin/dsh-plugin-knobs-ui/host`; this subpath contains no `react`,
+`@deepseek-ai/*`, or `zod` imports.
+
+| Export | Purpose |
+| --- | --- |
+| `disableAutoSettingsForm(ctx, label?)` | Injects `settings` and calls `scope.settings.configure({ auto: false }, ctx.fiber)` inside an effect. |
+| `readVolatile(field, fallback)` | Reads `field.get()` on volatile wrappers (or accepts plain values), returning `fallback` for `undefined`. |
+| `defineZodLikeSchema(parseOrOptions)` | Builds `{ parse, safeParse }` (with optional non-throwing `guard` and `message`) typed as `TTarget` without importing `zod`. |
 
 ### Three-position switch
 
