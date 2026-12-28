@@ -157,6 +157,8 @@ export interface UseKnobNumberDraftOptions {
   readonly format?: (value: number) => string
   /** Called with the parsed number only when it differs from `value`. */
   readonly onCommitValue: (value: number) => void
+  /** Optional custom callback invoked by `resetToDefault()` instead of `onCommitValue(defaultValue)`. */
+  readonly onResetValue?: () => void
 }
 
 export interface KnobNumberDraft {
@@ -167,6 +169,8 @@ export interface KnobNumberDraft {
   readonly canReset: boolean
   readonly setDraft: (next: string) => void
   readonly commit: () => void
+  /** Clear `invalid` and restore the formatted committed `value` without committing. */
+  readonly cancel: () => void
   /** Reset the draft to `defaultValue ?? value`, clear `invalid`, suppress blur-commit races, and commit if changed. */
   readonly resetToDefault: () => void
   /** Attach to a companion reset button's `onPointerDown` so blur does not race the reset click. */
@@ -185,6 +189,7 @@ export function useKnobNumberDraft({
   parse,
   format = String,
   onCommitValue,
+  onResetValue,
 }: UseKnobNumberDraftOptions): KnobNumberDraft {
   const [invalid, setInvalid] = useState(false)
   const formattedValue = format(value)
@@ -217,11 +222,17 @@ export function useKnobNumberDraft({
     },
   })
 
+  const cancel = (): void => {
+    setInvalid(false)
+    textDraft.setDraft(formattedValue)
+  }
+
   const resetToDefault = (): void => {
     if (!canEdit) return
     textDraft.reset()
     if (defaultValue !== undefined && value !== defaultValue) {
-      onCommitValue(defaultValue)
+      if (onResetValue) onResetValue()
+      else onCommitValue(defaultValue)
     }
   }
 
@@ -234,6 +245,7 @@ export function useKnobNumberDraft({
     canReset,
     setDraft: textDraft.setDraft,
     commit: textDraft.commit,
+    cancel,
     resetToDefault,
     preventBlurOnPointerDown: textDraft.preventBlurOnPointerDown,
     fieldProps: textDraft.fieldProps,

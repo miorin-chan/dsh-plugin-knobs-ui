@@ -152,3 +152,79 @@ test('useKnobTextDraft syncs while unfocused, commits per mode, cancels on Escap
   assert.equal(await multi.key('Enter', { ctrlKey: true }), true)
   assert.deepEqual(multiCalls, ['line1\nline2', 'line1\nline2\nline3'])
 })
+
+test('useKnobTextDraft keeps rejected drafts on blur, supports target-only events, and syncs external changes', async () => {
+  const canceled: number[] = []
+  let rejectWith: false | undefined = undefined
+  const onCommit = (draft: string): boolean | undefined => {
+    if (draft === 'good') return true
+    return rejectWith
+  }
+  const onCancel = () => { canceled.push(1) }
+  const makeProps = (value: string, resetValue?: string): UseKnobTextDraftOptions => ({
+    value,
+    ...(resetValue !== undefined ? { resetValue } : {}),
+    onCommit,
+    onCancel,
+  })
+  const view = await mountDraft(makeProps('alpha', 'fallback'))
+
+  // onChange falls back to event.target when currentTarget is absent.
+  await view.focus()
+  await act(async () => {
+    view.get().fieldProps.onChange({ target: { value: 'bad' } } as never)
+  })
+  assert.equal(view.get().draft, 'bad')
+
+  // Returning undefined on commit keeps the rejected draft visible after blur.
+  await view.blur()
+  assert.equal(view.get().focused, false)
+  assert.equal(view.get().draft, 'bad')
+
+  // Pressing Escape restores value, triggers onCancel, and falls back to event.target.blur.
+  await view.focus()
+  let targetBlurs = 0
+  await act(async () => {
+    view.get().fieldProps.onKeyDown({
+      key: 'Escape',
+      nativeEvent: { isComposing: false },
+      target: { blur() { targetBlurs += 1 } },
+      preventDefault() {},
+    } as never)
+  })
+  assert.equal(view.get().draft, 'alpha')
+  assert.equal(canceled.length, 1)
+  assert.equal(targetBlurs, 1)
+  await view.blur()
+
+  // Returning false also keeps the rejected draft visible on blur; reset() restores resetValue.
+  rejectWith = false
+  await view.focus()
+  await view.change('still-bad')
+  await view.blur()
+  assert.equal(view.get().draft, 'still-bad')
+  await act(async () => { view.get().reset() })
+  assert.equal(view.get().draft, 'fallback')
+  assert.equal(canceled.length, 2)
+
+  // External value change while unfocused still syncs (including after resetValue differed from value).
+  await view.update(makeProps('beta', 'fallback'))
+  assert.equal(view.get().draft, 'beta')
+
+  // Returning true marks current value synced so a subsequent external value change while unfocused syncs.
+  await view.focus()
+  await view.change('good')
+  await view.key('Enter')
+  assert.equal(view.get().draft, 'good')
+  await view.blur()
+  await view.update(makeProps('gamma', 'fallback'))
+  assert.equal(view.get().draft, 'gamma')
+
+  // External value change while focused applies on blur when the blurred draft is rejected.
+  await view.focus()
+  await view.change('bad-after-external')
+  await view.update(makeProps('delta', 'fallback'))
+  assert.equal(view.get().draft, 'bad-after-external')
+  await view.blur()
+  assert.equal(view.get().draft, 'delta')
+})

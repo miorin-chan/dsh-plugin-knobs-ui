@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 export interface UseKnobTextDraftOptions {
-  /** Committed value mirrored into the draft whenever the field is not focused. */
+  /** Committed value mirrored into the draft when it changes while the field is not focused. */
   readonly value: string
   /** Value shown after `reset()` (defaults to `value`). */
   readonly resetValue?: string
@@ -20,8 +20,10 @@ export interface UseKnobTextDraftOptions {
    */
   readonly multiline?: boolean
   /**
-   * Commit the current draft. Return a normalized string to update the visible
-   * draft in place.
+   * Commit the current draft. Return a normalized string to replace the visible
+   * draft and mark `value` synced, return `true` to mark `value` synced without
+   * changing the draft, or return `false`/`undefined` to keep a rejected draft
+   * visible on blur until `value` changes externally, `Escape`, or `reset()`.
    */
   readonly onCommit: (draft: string) => string | boolean | void
   /** Called on every edit with the new draft string. */
@@ -63,21 +65,29 @@ export function useKnobTextDraft<E extends HTMLInputElement | HTMLTextAreaElemen
 }: UseKnobTextDraftOptions): KnobTextDraft<E> {
   const ref = useRef<E | null>(null)
   const skipBlurRef = useRef(false)
+  const syncedValueRef = useRef(value)
   const [draft, setDraft] = useState(value)
   const [focused, setFocused] = useState(false)
 
   useEffect(() => {
-    if (!focused) setDraft(value)
+    if (!focused && !Object.is(syncedValueRef.current, value)) {
+      syncedValueRef.current = value
+      setDraft(value)
+    }
   }, [value, focused])
 
   const commit = (): void => {
     if (!canEdit) return
     const outcome = onCommit(draft)
-    if (typeof outcome === 'string') setDraft(outcome)
+    if (typeof outcome === 'string' || outcome === true) {
+      syncedValueRef.current = value
+      if (typeof outcome === 'string') setDraft(outcome)
+    }
   }
 
   const reset = (): void => {
     onCancel?.()
+    syncedValueRef.current = value
     setDraft(resetValue ?? value)
     if (focused) {
       skipBlurRef.current = true
@@ -102,7 +112,8 @@ export function useKnobTextDraft<E extends HTMLInputElement | HTMLTextAreaElemen
       if (!skip) commit()
     },
     onChange: (event: ChangeEvent<E>) => {
-      const next = event.currentTarget.value
+      const target = event.currentTarget ?? event.target
+      const next = target.value
       setDraft(next)
       onDraftChange?.(next)
     },
@@ -116,9 +127,11 @@ export function useKnobTextDraft<E extends HTMLInputElement | HTMLTextAreaElemen
         commit()
       } else if (event.key === 'Escape') {
         skipBlurRef.current = true
+        syncedValueRef.current = value
         setDraft(value)
         onCancel?.()
-        event.currentTarget.blur()
+        const target = (event.currentTarget ?? event.target) as { readonly blur?: () => void } | undefined
+        target?.blur?.()
       }
     },
   }

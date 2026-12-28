@@ -67,8 +67,8 @@ function ModeSetting({ view, t, form }) {
 | `KnobTextarea`, `KNOBS_TEXTAREA_CLASS` | Multi-line `<textarea>` styled to match native DSH `Input` borders, focus ring, invalid state, and coarse-pointer sizing (`tall` sets a 132 px minimum height). |
 | `useKnobConfigForm` | Subscribes to a `ConfigForm` (or structural stand-in) through `useSyncExternalStore`, returning `status`, `writable`, `canEdit`, `revision`, `rawValue`, and normalized `value`. |
 | `useKnobField` | Combines `useKnobSave`, editability guards, `equals` deduplication, feedback key selection, and `rowFeedback(t, id?)` for one knob row. |
-| `useKnobNumberDraft` | Builds numeric draft editing on `useKnobTextDraft<HTMLInputElement>` with live validity, normalized commit, `Escape` revert, external value clearing, and reset-to-default handling. |
-| `useKnobTextDraft` | Draft text state with external sync while unfocused, single-line (`Enter`) or multi-line (`Meta`/`Ctrl`+`Enter`) commit, `Escape` revert, and reset-vs-blur race prevention. |
+| `useKnobNumberDraft` | Builds numeric draft editing on `useKnobTextDraft<HTMLInputElement>` with live validity, normalized commit, `Escape` revert, external value clearing, `cancel()`, and reset-to-default handling (with optional `onResetValue`). |
+| `useKnobTextDraft` | Draft text state that syncs external `value` changes while unfocused, keeps rejected drafts visible on blur, commits on `Enter` (or `Meta`/`Ctrl`+`Enter` for multi-line), reverts on `Escape`, and prevents reset-vs-blur races. |
 | `KnobItem` | Item wrapper inside `KnobsPanel` so custom rows share dividers and edge padding. |
 | `useKnobSave` | Optimistic value, failure flag, and a single in-flight save. |
 | `knobsFeedbackKey`, `knobsFeedbackTone` | Which feedback line to show and how assistive technology announces it. |

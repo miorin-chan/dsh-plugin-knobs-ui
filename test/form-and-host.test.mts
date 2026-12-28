@@ -385,6 +385,81 @@ test('useKnobNumberDraft validates, normalizes, handles Escape, clears invalid o
   assert.deepEqual(committed, [7, 5])
 })
 
+test('useKnobNumberDraft keeps invalid text on blur, supports cancel(), and prefers onResetValue', async () => {
+  const parse = (raw: string): number | undefined => {
+    const trimmed = raw.trim()
+    if (!/^\d+$/.test(trimmed)) return undefined
+    const n = Number(trimmed)
+    return n >= 1 && n <= 60 ? n : undefined
+  }
+  const committed: number[] = []
+  let resets = 0
+  const onCommitValue = (next: number) => { committed.push(next) }
+  const onResetValue = () => { resets += 1 }
+  let latest!: KnobNumberDraft
+  const node = { blur() {} }
+
+  function Harness(props: UseKnobNumberDraftOptions) {
+    latest = useKnobNumberDraft(props)
+    return createElement('input', { ...latest.fieldProps })
+  }
+
+  let view!: ReactTestRenderer
+  await act(async () => {
+    view = create(createElement(Harness, {
+      value: 10,
+      defaultValue: 5,
+      parse,
+      format: n => `${n}s`,
+      onCommitValue,
+      onResetValue,
+    }), { createNodeMock: () => node })
+  })
+  assert.equal(latest.draft, '10s')
+
+  // Blurring an invalid draft keeps both invalid === true and the invalid text visible.
+  await act(async () => { latest.fieldProps.onFocus() })
+  await act(async () => { latest.fieldProps.onChange({ currentTarget: { value: '99' } } as never) })
+  await act(async () => { latest.fieldProps.onBlur() })
+  assert.equal(latest.focused, false)
+  assert.equal(latest.invalid, true)
+  assert.equal(latest.draft, '99')
+  assert.deepEqual(committed, [])
+
+  // cancel() clears invalid and restores format(value) without committing.
+  await act(async () => { latest.cancel() })
+  assert.equal(latest.invalid, false)
+  assert.equal(latest.draft, '10s')
+  assert.deepEqual(committed, [])
+  assert.equal(resets, 0)
+
+  // onResetValue is invoked instead of onCommitValue(defaultValue) when value !== defaultValue.
+  await act(async () => { latest.resetToDefault() })
+  assert.equal(latest.draft, '5s')
+  assert.equal(latest.invalid, false)
+  assert.equal(resets, 1)
+  assert.deepEqual(committed, [])
+
+  // When value already equals defaultValue, resetToDefault() clears invalid without invoking onResetValue.
+  await act(async () => {
+    view.update(createElement(Harness, {
+      value: 5,
+      defaultValue: 5,
+      parse,
+      format: n => `${n}s`,
+      onCommitValue,
+      onResetValue,
+    }))
+  })
+  await act(async () => { latest.fieldProps.onFocus() })
+  await act(async () => { latest.fieldProps.onChange({ currentTarget: { value: 'bad' } } as never) })
+  await act(async () => { latest.resetToDefault() })
+  assert.equal(latest.draft, '5s')
+  assert.equal(latest.invalid, false)
+  assert.equal(resets, 1)
+  assert.deepEqual(committed, [])
+})
+
 test('host helpers configure settings, read volatile wrappers, and build Zod-like schemas', () => {
   const fiber = { id: 'example-plugin' }
   const calls: Array<{ readonly presentation: { readonly auto?: boolean }; readonly owner: unknown }> = []

@@ -23,9 +23,10 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
 - `KnobTextarea`、`KNOBS_TEXTAREA_CLASS`：对齐原生 `Input` 边框、
   焦点环与触控字号的多行 `<textarea>`（`tall` 设为 `132px` 最小高度）。
 - `useKnobConfigForm`、`useKnobField`、`useKnobNumberDraft`：分别封装 `ConfigForm` 订阅（`useSyncExternalStore`）、
-  单行乐观保存与 `rowFeedback(t, id?)`、以及基于 `useKnobTextDraft` 的数字草稿校验与重置。
-- `useKnobTextDraft`：管理文本草稿、失焦同步、单行 `Enter` / 多行 `Meta`/`Ctrl`+`Enter` 提交、`Escape` 回退，
-  以及重置按钮防 `blur` 竞态。
+  单行乐观保存与 `rowFeedback(t, id?)`、以及基于 `useKnobTextDraft` 的数字草稿校验、
+  `cancel()` 与重置（支持可选 `onResetValue`）。
+- `useKnobTextDraft`：管理文本草稿、失焦时同步外部 `value` 变更（并保留未通过提交的草稿）、
+  单行 `Enter` / 多行 `Meta`/`Ctrl`+`Enter` 提交、`Escape` 回退，以及重置按钮防 `blur` 竞态。
 - `KnobItem`：用于把定制行纳入列表分隔线和首末行距。
 - `useKnobSave`、`knobsFeedbackKey`、`knobsFeedbackTone`：保存状态与反馈文案的选择。
 - `KNOBS_LABELS`、`KNOBS_LOCALES`、`withKnobsLabels`：八种语言的反馈文案与 `localOnly` 说明，并入插件自己的文案表。
