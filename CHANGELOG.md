@@ -2,7 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.1.5 — 2026-12-28
+
+- Added settings form bindings, host schema helpers and numeric drafts that preserve invalid input on blur
+  and support custom reset behavior.
 
 - Added `KnobRow` `below` slot (defaulting row alignment to `start`),
   `KnobTextarea` / `KNOBS_TEXTAREA_CLASS` (styled to match native `Input`, with optional `tall` height),
