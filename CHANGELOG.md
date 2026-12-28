@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 - Added `KnobRow` `below` slot (defaulting row alignment to `start`),
   `KnobTextarea` / `KNOBS_TEXTAREA_CLASS` (styled to match native `Input`, with optional `tall` height),
   and `useKnobTextDraft` for single-line and multi-line text drafts with reset-vs-blur race prevention.
+- Added `knobResetButtonProps` for icon-only reset buttons with one size, tooltip, and accessible name.
+  It replaces `KNOBS_RESET_BUTTON_CLASS`, which is no longer exported.
 
 ## 0.1.4 — 2026-12-26
 

@@ -215,5 +215,28 @@ export const KNOBS_LINK_BUTTON_CLASS = 'knobs-link-button'
 export const KNOBS_PREVIEW_CLASS = 'knobs-preview'
 /** Class for a single-line `Input` and its companion reset `Button` inside a knob row's control column. */
 export const KNOBS_INPUT_GROUP_CLASS = 'knobs-input-group'
-/** Class for the square 32 × 32 reset `Button` paired with a 32 px `Input`. */
-export const KNOBS_RESET_BUTTON_CLASS = 'knobs-reset-button'
+
+/** Props that turn a native `Button` into the shared icon-only reset button. */
+export interface KnobResetButtonProps {
+  readonly variant: 'outline'
+  readonly size: 'sm'
+  readonly className: string
+  readonly title: string
+  readonly 'aria-label': string
+}
+
+/**
+ * Props for a native `Button` that resets one setting; pass `IconRefreshOutlineRegular` as its `icon`.
+ * The button shows no text, so `label` becomes the tooltip and the accessible name.
+ * When `label` does not name the setting itself, pass the row title as `subject`
+ * so assistive technology can tell several reset buttons apart.
+ */
+export function knobResetButtonProps(label: string, subject?: string): KnobResetButtonProps {
+  return {
+    variant: 'outline',
+    size: 'sm',
+    className: 'knobs-reset-button',
+    title: label,
+    'aria-label': subject === undefined ? label : `${label} · ${subject}`,
+  }
+}

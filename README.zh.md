@@ -31,8 +31,11 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
 - `useKnobSave`、`knobsFeedbackKey`、`knobsFeedbackTone`：保存状态与反馈文案的选择。
 - `KNOBS_LABELS`、`KNOBS_LOCALES`、`withKnobsLabels`：八种语言的反馈文案与 `localOnly` 说明，并入插件自己的文案表。
   设置只存在浏览器存储里时，给 `KnobsPanel` 传 `note={t('localOnly')}`，说明其他浏览器和设备需另行设置。
-- `KNOBS_DANGER_CLASS`、`KNOBS_LINK_BUTTON_CLASS`、`KNOBS_PREVIEW_CLASS`、`KNOBS_INPUT_GROUP_CLASS`、
-  `KNOBS_RESET_BUTTON_CLASS`：危险按钮、外链按钮、实时预览与单行输入重置组合的样式类。
+- `KNOBS_DANGER_CLASS`、`KNOBS_LINK_BUTTON_CLASS`、`KNOBS_PREVIEW_CLASS`、`KNOBS_INPUT_GROUP_CLASS`：
+  危险按钮、外链按钮、实时预览与单行输入重置组合的样式类。
+- `knobResetButtonProps(label, subject?)`：展开到原生 `Button` 上，得到只显示图标的重置按钮（`32×32`，图标 `14px`）。
+  `label` 用作悬停提示和读屏名称；`label` 没有点明重置哪一项时，用 `subject` 传入行标题。
+  图标由插件传入原生 `IconRefreshOutlineRegular`，保留文字的情形见[设计记录](DESIGN.md#重置按钮)。
 - `knobsCss`、`knobsScopeSelector`：作用域样式表与选择器构建函数。
 - `KnobTriSwitch`、`knobTriSwitchCss`：三态开关及其样式，也可以在 `KnobsPanel` 之外使用。
   `state` 取 `off`、`mixed` 或 `on`，用户选择的一端经 `onTarget` 传回。

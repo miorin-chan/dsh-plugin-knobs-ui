@@ -211,6 +211,10 @@ ${s} .knobs-reset-button {
   padding: 0;
   flex: none;
 }
+${s} .knobs-reset-button svg {
+  width: 14px;
+  height: 14px;
+}
 ${s} .knobs-control {
   display: inline-flex;
   flex: none;

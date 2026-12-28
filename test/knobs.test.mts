@@ -8,11 +8,11 @@ import {
   KNOBS_LINK_BUTTON_CLASS,
   KNOBS_LOCALES,
   KNOBS_PREVIEW_CLASS,
-  KNOBS_RESET_BUTTON_CLASS,
   KNOBS_TEXTAREA_CLASS,
   KnobItem,
   KnobRow,
   KnobsPanel,
+  knobResetButtonProps,
   knobsCss,
   knobsFeedbackKey,
   knobsFeedbackTone,
@@ -236,16 +236,25 @@ test('row defaults stay minimal and class constants match css', () => {
     KNOBS_LINK_BUTTON_CLASS,
     KNOBS_PREVIEW_CLASS,
     KNOBS_INPUT_GROUP_CLASS,
-    KNOBS_RESET_BUTTON_CLASS,
     KNOBS_TEXTAREA_CLASS,
   ], [
     'knobs-danger',
     'knobs-link-button',
     'knobs-preview',
     'knobs-input-group',
-    'knobs-reset-button',
     'knobs-textarea',
   ])
+})
+
+test('an icon-only reset button keeps its label as tooltip and names the setting for assistive technology', () => {
+  const plain = knobResetButtonProps('Restore default shortcuts')
+  assert.equal(plain.title, 'Restore default shortcuts')
+  assert.equal(plain['aria-label'], 'Restore default shortcuts')
+
+  const shared = knobResetButtonProps('Reset', 'Idle timeout')
+  assert.equal(shared.title, 'Reset')
+  assert.equal(shared['aria-label'], 'Reset · Idle timeout')
+  assert.ok(knobsCss('@miorin/dsh-example').includes(` .${shared.className} svg {`), 'the stylesheet sizes the icon')
 })
 
 test('row below slot defaults align to start and renders before feedback', () => {

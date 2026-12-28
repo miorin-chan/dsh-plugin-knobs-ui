@@ -74,12 +74,29 @@ function ModeSetting({ view, t, form }) {
 | `knobsFeedbackKey`, `knobsFeedbackTone` | Which feedback line to show and how assistive technology announces it. |
 | `KNOBS_LABELS`, `KNOBS_LOCALES`, `withKnobsLabels` | Feedback text and the `localOnly` panel note in `en zh ja de es fr pt ru`, merged into a plugin's label tables. |
 | `KNOBS_DANGER_CLASS`, `KNOBS_LINK_BUTTON_CLASS` | Outline danger `Button` overrides and button-styled external `<a>` link. |
-| `KNOBS_PREVIEW_CLASS`, `KNOBS_INPUT_GROUP_CLASS`, `KNOBS_RESET_BUTTON_CLASS` | Secondary live preview line, single-line `Input` + reset `Button` wrapper, and 32 × 32 reset button class. |
+| `KNOBS_PREVIEW_CLASS`, `KNOBS_INPUT_GROUP_CLASS` | Secondary live preview line, and single-line `Input` + reset `Button` wrapper. |
+| `knobResetButtonProps` | Props that turn a native `Button` into the icon-only reset button: 32 × 32 with a 14 px icon, and `label` (plus an optional `subject`) as tooltip and accessible name. |
 | `knobsCss`, `knobsScopeSelector` | Underlying scoped stylesheet builder and escaped scope attribute selector. |
 | `KnobTriSwitch`, `knobTriSwitchCss` | Switch with the positions off, partly on, and on, and its stylesheet. Works outside `KnobsPanel` too. |
 
 When the settings live in browser storage, pass `note={t('localOnly')}` to `KnobsPanel`,
 so readers know that other browsers and devices keep their own values.
+
+### Reset buttons
+
+Spread `knobResetButtonProps` on a native `Button` and pass the native refresh icon:
+
+```tsx
+<Button
+  {...knobResetButtonProps(t('reset'), t('idleTimeout'))}
+  icon={<IconRefreshOutlineRegular />}
+  disabled={!number.canReset}
+  onPointerDown={number.preventBlurOnPointerDown}
+  onClick={number.resetToDefault}
+/>
+```
+
+See [DESIGN.md](DESIGN.md#重置按钮) for the cases that keep a text label.
 
 ### Host helpers (`@miorin/dsh-plugin-knobs-ui/host`)
 
