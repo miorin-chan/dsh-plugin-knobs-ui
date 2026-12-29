@@ -6,10 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import {
+  createSerialWriteQueue,
   defineZodLikeSchema,
   disableAutoSettingsForm,
   readVolatile,
+  softAttachStorageDomain,
   type AutoSettingsHostContext,
+  type StorageDomainSoftAttachContext,
 } from '../dist/host.js'
 import {
   KNOBS_LABELS,
@@ -526,6 +529,189 @@ test('host helpers configure settings, read volatile wrappers, and build Zod-lik
   assert.equal(parseCalls, 0)
   assert.deepEqual(guarded.safeParse({ count: 3 }), { success: true, data: { count: 3 } })
   assert.equal(parseCalls, 1)
+})
+
+test('createSerialWriteQueue serializes tasks and keeps running after failures with or without onError', async () => {
+  const order: string[] = []
+  const errors: unknown[] = []
+  let releaseFirst!: () => void
+
+  const handled = createSerialWriteQueue((error) => { errors.push(error) })
+  const first = handled.enqueue(async () => {
+    order.push('first:start')
+    await new Promise<void>((resolve) => { releaseFirst = resolve })
+    order.push('first:end')
+  })
+  const boom = new Error('write failed')
+  const second = handled.enqueue(async () => {
+    order.push('second:throw')
+    throw boom
+  })
+  const third = handled.enqueue(async () => {
+    order.push('third')
+  })
+
+  await Promise.resolve()
+  assert.deepEqual(order, ['first:start'])
+  releaseFirst()
+  await Promise.all([first, second, third, handled.flush()])
+  assert.deepEqual(order, ['first:start', 'first:end', 'second:throw', 'third'])
+  assert.deepEqual(errors, [boom])
+
+  const unhandledOrder: string[] = []
+  const raw = createSerialWriteQueue()
+  const rawBoom = new Error('raw failure')
+  const failing = raw.enqueue(async () => {
+    unhandledOrder.push('fail')
+    throw rawBoom
+  })
+  const recovery = raw.enqueue(async () => {
+    unhandledOrder.push('after')
+  })
+  await assert.rejects(() => failing, (error) => error === rawBoom)
+  await recovery
+  await raw.flush()
+  assert.deepEqual(unhandledOrder, ['fail', 'after'])
+})
+
+test('softAttachStorageDomain handles synchronous get, deferred inject, mid-attach dispose race, scope cleanup, and errors', async () => {
+  // 1. Synchronous ctx.get('storageDomain') attaches immediately without calling inject.
+  const events: string[] = []
+  let injectCalled = false
+  const syncCtx: StorageDomainSoftAttachContext<{ id: string }> = {
+    get(name) {
+      assert.equal(name, 'storageDomain')
+      return { id: 'sync' }
+    },
+    inject() {
+      injectCalled = true
+    },
+  }
+  const syncAttachment = softAttachStorageDomain(syncCtx, {
+    label: 'sync-attach',
+    async attach(facility) {
+      events.push(`attach:${facility.id}`)
+      return async () => {
+        events.push(`detach:${facility.id}`)
+      }
+    },
+  })
+  assert.equal(injectCalled, false)
+  await syncAttachment.dispose()
+  await syncAttachment.dispose()
+  assert.deepEqual(events, ['attach:sync', 'detach:sync'])
+
+  // 2. Deferred inject + mid-attach dispose race awaits in-flight attach, runs detach once, and disposes fork.
+  let injectCallback: ((scope: {
+    readonly storageDomain: { id: string }
+    effect(execute: () => () => unknown, label?: string): unknown
+  }) => void) | undefined
+  let forkDisposed = 0
+  let effectCleanup: (() => unknown) | undefined
+  const raceEvents: string[] = []
+  let resolveAttach!: (detach: () => Promise<void>) => void
+  const deferredLabels: Array<string | undefined> = []
+
+  const deferredCtx: StorageDomainSoftAttachContext<{ id: string }> = {
+    get() { return undefined },
+    inject(deps, callback) {
+      assert.deepEqual(deps, ['storageDomain'])
+      injectCallback = callback
+      return {
+        dispose() {
+          forkDisposed += 1
+          effectCleanup?.()
+        },
+      }
+    },
+  }
+  const deferredAttachment = softAttachStorageDomain(deferredCtx, {
+    label: 'deferred-attach',
+    async attach(facility) {
+      raceEvents.push(`start:${facility.id}`)
+      return new Promise<() => Promise<void>>((resolve) => { resolveAttach = resolve })
+    },
+  })
+
+  assert.ok(injectCallback !== undefined)
+  injectCallback({
+    storageDomain: { id: 'deferred' },
+    effect(execute, label) {
+      deferredLabels.push(label)
+      effectCleanup = execute()
+    },
+  })
+  await Promise.resolve()
+  assert.deepEqual(raceEvents, ['start:deferred'])
+  assert.deepEqual(deferredLabels, ['deferred-attach'])
+
+  let disposeResolved = false
+  const disposing = deferredAttachment.dispose().then(() => { disposeResolved = true })
+  await Promise.resolve()
+  assert.equal(disposeResolved, false)
+  assert.equal(forkDisposed, 1)
+
+  resolveAttach(async () => {
+    raceEvents.push('detach:deferred')
+  })
+  await disposing
+  await deferredAttachment.dispose()
+  assert.equal(disposeResolved, true)
+  assert.equal(forkDisposed, 1)
+  assert.deepEqual(raceEvents, ['start:deferred', 'detach:deferred'])
+
+  // 3. Disposing before inject fires prevents attach from running later.
+  let lateCallback: ((scope: { readonly storageDomain: { id: string } }) => void) | undefined
+  let lateForkDisposed = 0
+  let lateAttached = false
+  const neverCtx: StorageDomainSoftAttachContext<{ id: string }> = {
+    inject(_deps, callback) {
+      lateCallback = callback
+      return { dispose() { lateForkDisposed += 1 } }
+    },
+  }
+  const neverAttachment = softAttachStorageDomain(neverCtx, {
+    async attach() { lateAttached = true },
+  })
+  await neverAttachment.dispose()
+  assert.equal(lateForkDisposed, 1)
+  lateCallback?.({ storageDomain: { id: 'late' } })
+  await Promise.resolve()
+  assert.equal(lateAttached, false)
+
+  // 4. Errors in attach, detach, and fork.dispose route to onError.
+  const reported: unknown[] = []
+  const attachError = new Error('attach boom')
+  const failingAttach = softAttachStorageDomain(
+    { get: () => ({ id: 'bad' }) },
+    {
+      async attach() { throw attachError },
+      onError(error) { reported.push(error) },
+    },
+  )
+  await failingAttach.dispose()
+  assert.deepEqual(reported, [attachError])
+
+  const teardownReported: unknown[] = []
+  const detachError = new Error('detach boom')
+  const forkError = new Error('fork boom')
+  let triggerScope!: (scope: { readonly storageDomain: { id: string } }) => void
+  const failingTeardown = softAttachStorageDomain(
+    {
+      inject(_deps, callback) {
+        triggerScope = callback
+        return { dispose() { throw forkError } }
+      },
+    },
+    {
+      async attach() { return async () => { throw detachError } },
+      onError(error) { teardownReported.push(error) },
+    },
+  )
+  triggerScope({ storageDomain: { id: 'bad-teardown' } })
+  await Promise.resolve()
+  await failingTeardown.dispose()
+  assert.deepEqual(teardownReported, [forkError, detachError])
 })
 
 test('dist declarations do not leak @deepseek-ai/ or zod, and dist/host.js has zero react imports', async () => {

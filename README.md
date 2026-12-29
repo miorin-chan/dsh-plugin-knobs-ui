@@ -108,6 +108,8 @@ Import host-side helpers from `@miorin/dsh-plugin-knobs-ui/host`; this subpath c
 | `disableAutoSettingsForm(ctx, label?)` | Injects `settings` and calls `scope.settings.configure({ auto: false }, ctx.fiber)` inside an effect. |
 | `readVolatile(field, fallback)` | Reads `field.get()` on volatile wrappers (or accepts plain values), returning `fallback` for `undefined`. |
 | `defineZodLikeSchema(parseOrOptions)` | Builds `{ parse, safeParse }` (with optional non-throwing `guard` and `message`) typed as `TTarget` without importing `zod`. |
+| `createSerialWriteQueue(onError?)` | Serializes async write tasks in order; reports failures to `onError` (or rejects that task's promise when omitted) without stalling later tasks, and exposes `flush()`. |
+| `softAttachStorageDomain(ctx, options)` | Attaches synchronously via `ctx.get('storageDomain')` or defers via `ctx.inject(['storageDomain'], ...)`, handles mid-attach `dispose()` races, and returns an idempotent `dispose()`. |
 
 ### Three-position switch
 

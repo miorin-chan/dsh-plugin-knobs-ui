@@ -39,7 +39,7 @@ DSH 没有、且至少两个插件都要用的设置控件，由本包补上，�
 | 行内与面板级反馈：加载、只读、不可用、保存中、保存失败 | 配置存储与读写；插件继续直接使用宿主的 `ConfigForm` |
 | 危险按钮覆写、外链按钮、单行输入重置组合类，以及[重置按钮](#重置按钮)的统一属性 | 应用列表编辑器、拖拽预览栏这类定制大界面 |
 | 保存状态 hook、表单订阅/字段/数字草稿 hook（`useKnobConfigForm`、`useKnobField`、`useKnobNumberDraft`）、文本草稿状态 hook（`useKnobTextDraft`），以及反馈文案和「仅保存在本地」说明的八种语言 | 插件自己的业务文案 |
-| `./host` 子路径的宿主端薄辅助：关闭自动设置表单（`disableAutoSettingsForm`）、读取 volatile 配置（`readVolatile`）与零 `zod` 依赖的轻量 schema 包装（`defineZodLikeSchema`） | 宿主存储层、设置服务或校验库本体 |
+| `./host` 子路径的宿主端薄辅助：关闭自动设置表单（`disableAutoSettingsForm`）、读取 volatile 配置（`readVolatile`）、零 `zod` 依赖的轻量 schema 包装（`defineZodLikeSchema`）、串行异步写队列（`createSerialWriteQueue`）与非阻塞 `storageDomain` 软挂载（`softAttachStorageDomain`） | 宿主存储层、设置服务或校验库本体 |
 | DSH 没有、且至少两个插件需要的设置控件：三态开关、多行文本框（`KnobTextarea` / `KNOBS_TEXTAREA_CLASS`） | DSH 已有控件的替代品，如单行输入框、开关、分段控件、菜单、文件选择按钮 |
 
 当某项需求只能靠复制宿主私有实现或分叉宿主组件才能满足时，它不属于本包；插件应自行实现，或者等待宿主提供扩展点。

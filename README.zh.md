@@ -43,6 +43,6 @@ pnpm add -D @miorin/dsh-plugin-knobs-ui
   放在 `<summary>` 等可点击元素里时，用 `onDragEnd` 给出的截止时间忽略拖动带来的误点。
 
 - `@miorin/dsh-plugin-knobs-ui/host`：零 `react`、零 `@deepseek-ai/*`、零 `zod` 的宿主端辅助子路径，
-  提供 `disableAutoSettingsForm`、`readVolatile` 与 `defineZodLikeSchema`。
+  提供 `disableAutoSettingsForm`、`readVolatile`、`defineZodLikeSchema`、`createSerialWriteQueue` 与 `softAttachStorageDomain`。
 
 完整示例见 [README.md](README.md#usage)。
