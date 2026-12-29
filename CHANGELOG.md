@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.6 — 2026-12-29
+
+- Added `softAttachStorageDomain` and a serial write queue to the host subpath.
+- Synced the unified package build template and common `.gitignore` rules.
+
 ## 0.1.5 — 2026-12-28
 
 - Added settings form bindings, host schema helpers and numeric drafts that preserve invalid input on blur
